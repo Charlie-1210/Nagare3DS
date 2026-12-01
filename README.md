@@ -1,8 +1,10 @@
 # ctrflow — Cover Flow para la Nintendo 3DS
 
-Reproductor de música para la 3DS con la interfaz **Cover Flow** de los iPhone/iPod de antes:
-las portadas de tus álbumes en 3D, con reflejo, que pasas con la cruceta, el Circle Pad o el
-dedo. Es un *fork* de [ctrmus](https://github.com/deltabeard/ctrmus) de Deltabeard: se conserva
+*[English version → README.en.md](README.en.md)*
+
+Reproductor de música para la 3DS con una interfaz al estilo **Cover Flow** de los iPhone/iPod de
+antes: las portadas de tus álbumes en 3D, con reflejo, que pasas con la cruceta, el Circle Pad o
+el dedo. Es un *fork* de [ctrmus](https://github.com/deltabeard/ctrmus) de Deltabeard: se conserva
 su motor de audio (MP3, FLAC, Opus, Vorbis, WAV, SID) y se reemplazó la interfaz de consola.
 
 ![Maqueta de las dos pantallas](meta/maqueta.png)
@@ -15,15 +17,21 @@ programa; en la consola la letra es la fuente del sistema.)*
 - **Cover Flow en 3D real** (citro3d): portada central al frente, las demás en abanico, reflejo
   y animación suave. Usa el **3D estereoscópico**: con el slider arriba la portada central sale
   de la pantalla y las laterales se hunden.
+- **Bordes suavizados**: la pantalla de arriba se dibuja con el doble de líneas y el hardware las
+  promedia al mostrarla (antialiasing), así las orillas inclinadas de las portadas no se ven
+  dentadas.
 - **Portadas automáticas**: toma la imagen embebida (ID3 de MP3, FLAC, Ogg Vorbis y Opus) o un
   `cover.jpg` / `folder.jpg` / `front.png` de la carpeta. Si no hay, dibuja un vinil de color.
 - **Rápido**: las portadas se decodifican en otro hilo (en la New 3DS en el núcleo 2) y se
   guardan como miniaturas en la SD; las etiquetas también se guardan en caché.
+- **Audio con margen**: cuatro búferes (alrededor de un segundo de sonido por delante), así una
+  lectura lenta de la SD no corta la canción.
 - **Pantalla de abajo**: lista de canciones del álbum, lo que suena, barra de progreso y
   botones táctiles. Títulos en japonés se ven bien (fuente del sistema).
 - Reproduce el álbum en orden y pasa sola a la siguiente canción.
 - **Con la tapa cerrada** sigue sonando (audífonos) y apaga las pantallas.
 - Recuerda el último álbum que tenías seleccionado.
+- Se puede instalar en el **menú HOME** (CIA) o abrir desde el Homebrew Launcher (3DSX).
 
 ## Controles
 
@@ -37,7 +45,7 @@ programa; en la consola la letra es la fuente del sistema.)*
 | Y | Detener |
 | L / R | Canción anterior / siguiente |
 | B | Volver al álbum que está sonando (o cerrar un mensaje) |
-| SELECT | Volver a escanear la música |
+| SELECT | Volver a escanear la música (también regenera las portadas) |
 | START | Salir |
 | Táctil | Desliza a los lados para hojear álbumes, arriba/abajo para la lista, toca una canción para reproducirla; botones ⏮ ⏯ ⏭ abajo a la derecha |
 
@@ -54,21 +62,54 @@ music/
       cover.jpg        (opcional si las canciones ya traen portada)
 ```
 
-Un álbum = una carpeta + la etiqueta "álbum". Si en una carpeta hay canciones de varios álbumes,
-se separan solas. Si no hay etiquetas, el álbum se llama como la carpeta y el artista como la
-carpeta de arriba.
+**Cada carpeta es un álbum.** El título sale de la etiqueta "álbum" de las canciones; si no
+tienen, del nombre de la carpeta (y el artista, de la carpeta de arriba).
+
+- Una carpeta de canciones variadas (por ejemplo `Variadas/` con MP3 bajados de distintos
+  lados) es **un solo álbum** con el nombre de la carpeta, aunque alguna canción traiga su
+  propia etiqueta de álbum.
+- Si una carpeta tiene **dos o más álbumes completos** (dos o más canciones con la misma
+  etiqueta de álbum cada uno), se separan; lo que sobra se queda con el nombre de la carpeta.
+- Las canciones sueltas en la raíz de `music/` van a "Canciones sueltas".
+
+## FLAC de alta resolución (24 bits, 48 kHz o más)
+
+Los FLAC "Hi-Res" pesan mucho más de decodificar y en la **Old 3DS** pueden trabarse. ctrflow
+ahora deja más margen, pero si un álbum así se sigue cortando, conviértelo a 16 bits /
+44.1 kHz: en la bocina o en audífonos de la 3DS no se nota la diferencia.
+
+En Linux o macOS, este script copia tu música a otra carpeta convirtiendo solo los FLAC que lo
+necesitan (conserva etiquetas y portada; lo demás se copia tal cual):
+
+```sh
+tools/convertir_flac.sh ~/Música ~/Música-3DS
+```
+
+Para un solo archivo (sirve igual en Windows con ffmpeg):
+
+```sh
+ffmpeg -i "entrada.flac" -map 0 -af "aresample=osr=44100:osf=s16:dither_method=triangular" -c:a flac -c:v copy "salida.flac"
+```
 
 ## Instalar en la 3DS
 
-Necesitas custom firmware (Luma3DS) y el Homebrew Launcher.
+Necesitas custom firmware (Luma3DS).
 
-1. Copia `ctrflow.3dsx` a `sdmc:/3ds/ctrflow/ctrflow.3dsx`.
-2. **Una sola vez:** vuelca el firmware del DSP (sin esto no hay sonido en ningún homebrew):
-   abre Rosalina con **L + Abajo + SELECT** → *Miscellaneous options* → *Dump DSP firmware*.
-3. Abre ctrflow desde el Homebrew Launcher. La primera vez tarda un poco en leer las etiquetas.
+**Una sola vez:** vuelca el firmware del DSP (sin esto no hay sonido en ningún homebrew): abre
+Rosalina con **L + Abajo + SELECT** → *Miscellaneous options* → *Dump DSP firmware*.
 
-ctrflow guarda sus cosas en `sdmc:/3ds/ctrflow/` (`tags.bin`, `covers/`, `state.txt`). Puedes
-borrar esa carpeta cuando quieras; se vuelve a generar.
+**Opción A — en el menú HOME (`.cia`):**
+
+1. Copia `ctrflow.cia` a la SD (por ejemplo a `sdmc:/cias/`).
+2. En **FBI**: *SD* → carpeta donde lo pusiste → `ctrflow.cia` → *Install CIA*.
+3. Aparece en el menú HOME con su ícono, como cualquier juego.
+
+**Opción B — Homebrew Launcher (`.3dsx`):** copia `ctrflow.3dsx` a
+`sdmc:/3ds/ctrflow/ctrflow.3dsx` y ábrelo desde el Homebrew Launcher.
+
+La primera vez tarda un poco en leer las etiquetas. ctrflow guarda sus cosas en
+`sdmc:/3ds/ctrflow/` (`tags.bin`, `covers/`, `state.txt`); puedes borrar esa carpeta cuando
+quieras y se vuelve a generar.
 
 ## Compilar (Arch / EndeavourOS)
 
@@ -109,14 +150,34 @@ borrar esa carpeta cuando quieras; se vuelve a generar.
    En fish: `set -Ux DEVKITPRO /opt/devkitpro`, `set -Ux DEVKITARM /opt/devkitpro/devkitARM` y
    `fish_add_path /opt/devkitpro/tools/bin`.
 
-4. Compila solo el `.3dsx` (no necesita makerom ni bannertool):
+4. Compila el `.3dsx`:
 
    ```sh
    make 3dsx
    ```
 
-   Queda en `output/3ds-arm/3ds/ctrflow/ctrflow.3dsx`. Con `make` a secas también se generan
-   `.cia` y `.3ds`, pero para eso necesitas `makerom` y `bannertool`.
+   Queda en `output/3ds-arm/3ds/ctrflow/ctrflow.3dsx`.
+
+5. Para el `.cia` (menú HOME) hacen falta `makerom` y `bannertool`. Una sola vez:
+
+   ```sh
+   cd /tmp
+   curl -LO https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.18.4/makerom-v0.18.4-ubuntu_x86_64.zip
+   curl -LO https://github.com/Epicpkmn11/bannertool/releases/download/v1.2.2/bannertool.zip
+   sudo unzip -j -o makerom-v0.18.4-ubuntu_x86_64.zip -d /opt/devkitpro/tools/bin
+   sudo unzip -j -o bannertool.zip 'linux-x86_64/bannertool' -d /opt/devkitpro/tools/bin
+   sudo chmod +x /opt/devkitpro/tools/bin/makerom /opt/devkitpro/tools/bin/bannertool
+   cd -
+   ```
+
+   y luego:
+
+   ```sh
+   make cia
+   ```
+
+   Queda en `output/3ds-arm/ctrflow.cia`. (Con `make` a secas se genera todo: `.3dsx`, `.cia`,
+   `.3ds` y un `.zip`.)
 
 **Sin instalar nada:** si subes el proyecto a GitHub, el workflow de `.github/workflows/3ds.yml`
 lo compila con la imagen oficial de devkitPro y deja el `.3dsx`, `.cia` y `.3ds` como artefacto.
@@ -134,18 +195,23 @@ lo compila con la imagen oficial de devkitPro y deja el `.3dsx`, `.cia` y `.3ds`
 | `source/library.c` | Escanea `/music`, arma álbumes, ordena, caché de etiquetas |
 | `source/ui.c` | Textos, pantalla de abajo, botones táctiles (citro2d) |
 | `source/player.c` | Control del hilo de reproducción de ctrmus |
-| `source/playback.c` y decodificadores | Motor de audio original de ctrmus (con pequeños arreglos) |
+| `source/playback.c` y decodificadores | Motor de audio original de ctrmus (con arreglos) |
+| `tools/convertir_flac.sh` | Convierte FLAC de alta resolución a 16 bits / 44.1 kHz |
 
 ¿Quieres cambiar el look? Mueve los números de `include/flowlayout.h` (`FLOW_ANGLE_DEG`,
 `FLOW_STEP`, `FLOW_REFL_ALPHA`, `FLOW_IOD_MAX`...).
 
 ### Arreglos hechos al motor de ctrmus
 
+- Cuatro búferes de audio en vez de dos (y los de FLAC del doble de tamaño): casi un segundo de
+  margen. Arranca con dos para que la música empiece rápido.
+- Se vacía la caché del CPU **antes** de entregarle cada búfer al DSP.
 - El código de error ya no se sobrescribe con "terminó", así ctrflow puede avisarte si falta el
   firmware del DSP o si un archivo no se puede reproducir.
-- Se vacía la caché del CPU **antes** de entregarle cada búfer al DSP.
-- Se corrigió el conteo de muestras del segundo búfer (el tiempo transcurrido salía mal).
+- Un archivo más corto que un búfer ya no deja el reproductor esperando para siempre.
+- Se corrigió el conteo de muestras (el tiempo transcurrido salía mal).
 - El hilo de audio revisa cada 1 ms en vez de cada 0.1 ms (menos carga para la interfaz).
+- Las portadas grandes se leen de la SD en pedazos de 64 KiB, para no hacer esperar al audio.
 
 ## Pruebas
 
@@ -153,8 +219,8 @@ En `tests/` hay pruebas que corren en la PC (no necesitan la consola):
 
 - `tests/host/`: genera una biblioteca de prueba (MP3 v2.2/2.3/2.4, FLAC, Ogg, Opus, con
   japonés, emoji, desincronización ID3 e imágenes de varios tamaños) y verifica el lector de
-  etiquetas, el escaneo y que la textura se muestree derecha **igual que el rasterizador del
-  emulador Azahar**. Incluye fuzzing del lector con archivos dañados.
+  etiquetas, cómo se agrupan los álbumes y que la textura se muestree derecha **igual que el
+  rasterizador del emulador Azahar**. Incluye fuzzing del lector con archivos dañados.
 - `tests/preview/`: proyecta el carrusel con la matemática real de citro3d y dibuja una vista
   previa de la pantalla superior.
 - `tests/check_arm.sh`: compila todo para ARM11 contra los headers de libctru/citro2d/citro3d
@@ -165,10 +231,17 @@ numpy y mutagen, y ffmpeg).
 
 ## Créditos y licencia
 
-- [ctrmus](https://github.com/deltabeard/ctrmus) © 2016 Mahyar Koshkouei (Deltabeard) — GPLv3.
-  El README original está en `README.ctrmus.md`.
+- [ctrmus](https://github.com/deltabeard/ctrmus) © 2016 Mahyar Koshkouei (Deltabeard) y
+  colaboradores — GPLv3. ctrflow nació como fork de ctrmus; su README original está en
+  `README.ctrmus.md`.
+- La música del banner es una versión modificada de
+  ["Rad Adventure" de Scott Holmes](http://freemusicarchive.org/music/Scott_Holmes/) (la misma
+  que usa ctrmus).
 - [stb_image](https://github.com/nothings/stb) de Sean Barrett — dominio público / MIT.
 - [dr_libs](https://github.com/mackron/dr_libs) de David Reid — dominio público / MIT-0.
 - libctru, citro3d y citro2d de devkitPro.
 
 ctrflow se distribuye bajo la misma licencia **GPLv3** (ver `LICENSE`).
+
+*Cover Flow es una marca de Apple Inc. Este proyecto no tiene relación con Apple; el nombre solo
+describe el estilo de la interfaz.*

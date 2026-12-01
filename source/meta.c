@@ -11,6 +11,25 @@
 
 /* Límites de seguridad para no reventar la memoria con archivos raros. */
 #define PIC_MAX_BYTES   (12u * 1024u * 1024u)
+#define READ_CHUNK      (64u * 1024u)
+
+size_t meta_fread(void *dst, size_t n, FILE *f)
+{
+	uint8_t *p = dst;
+	size_t   done = 0;
+
+	while (done < n)
+	{
+		size_t k = n - done < READ_CHUNK ? n - done : READ_CHUNK;
+		size_t r = fread(p + done, 1, k, f);
+
+		done += r;
+		if (r != k)
+			break;
+	}
+
+	return done;
+}
 #define TAG_MAX_BYTES   (24u * 1024u * 1024u)
 #define TEXT_READ_MAX   1024u
 #define COMMENTS_MAX    4096u
@@ -354,7 +373,7 @@ static int file_rd_read(struct rd *r, void *dst, size_t n)
 	if (fr->len - fr->pos < n)
 		return -1;
 
-	if (n > 0 && fread(dst, 1, n, fr->f) != n)
+	if (n > 0 && meta_fread(dst, n, fr->f) != n)
 		return -1;
 
 	fr->pos += n;
@@ -839,7 +858,7 @@ static int parse_id3v2(FILE *f, struct meta *m, int flags)
 		if (whole == NULL)
 			goto out;
 
-		len = fread(whole, 1, size, f);
+		len = meta_fread(whole, size, f);
 		if (ver < 4 && (tflags & 0x80))
 			len = id3_unsync(whole, len);
 	}
@@ -1003,7 +1022,7 @@ static int parse_id3v2(FILE *f, struct meta *m, int flags)
 			if (alloc == NULL)
 				break;
 
-			if (fread(alloc, 1, want, f) != want ||
+			if (meta_fread(alloc, want, f) != want ||
 					(fsize > want && fseek(f, (long)(fsize - want), SEEK_CUR) != 0))
 			{
 				free(alloc);
@@ -1100,7 +1119,7 @@ static int parse_flac(FILE *f, struct meta *m, int flags)
 
 			if (buf != NULL)
 			{
-				if (fread(buf, 1, len, f) == len)
+				if (meta_fread(buf, len, f) == len)
 					parse_flac_picture(buf, len, m);
 				free(buf);
 			}

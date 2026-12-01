@@ -5,7 +5,9 @@
 #include "playback.h"
 
 static drflac*		pFlac;
-static const size_t	buffSize = 16 * 1024;
+/* ctrflow: 32 Ki muestras (~0.37 s a 44.1 kHz estéreo) en vez de 16 Ki: el
+ * FLAC es el formato más pesado de decodificar y así cada búfer da más margen. */
+static const size_t	buffSize = 32 * 1024;
 
 static int initFlac(const char* file);
 static uint32_t rateFlac(void);

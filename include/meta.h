@@ -13,6 +13,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 
 #define META_STR_MAX 128
 
@@ -48,5 +49,12 @@ void meta_free(struct meta *m);
 
 /** Decodifica base64 (ignora espacios). Devuelve los bytes escritos en out. */
 size_t meta_base64_decode(const char *in, size_t len, uint8_t *out);
+
+/**
+ * fread en pedazos de 64 KiB. Una portada de varios MB leída de un jalón
+ * ocupa la SD por mucho tiempo; en pedazos, el audio puede leer entre uno y
+ * otro y no se corta. Devuelve los bytes leídos.
+ */
+size_t meta_fread(void *dst, size_t n, FILE *f);
 
 #endif

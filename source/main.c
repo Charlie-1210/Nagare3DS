@@ -32,10 +32,18 @@
 #define COVER_CACHE APP_DIR "/covers"
 #define STATE_FILE  APP_DIR "/state.txt"
 
-#define DISPLAY_TRANSFER_FLAGS \
+#define TRANSFER_FLAGS(scale) \
 	(GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_TILED(0) | GX_TRANSFER_RAW_COPY(0) | \
 	 GX_TRANSFER_IN_FORMAT(GX_TRANSFER_FMT_RGBA8) | GX_TRANSFER_OUT_FORMAT(GX_TRANSFER_FMT_RGB8) | \
-	 GX_TRANSFER_SCALING(GX_TRANSFER_SCALE_NO))
+	 GX_TRANSFER_SCALING(scale))
+#define DISPLAY_TRANSFER_FLAGS TRANSFER_FLAGS(GX_TRANSFER_SCALE_NO)
+
+/* Antialiasing de la pantalla de arriba: se dibuja con el doble de líneas
+ * (el búfer de la GPU va girado: 480x400 en vez de 240x400) y al copiarlo a
+ * la pantalla el hardware promedia cada par. Suaviza los bordes inclinados de
+ * las portadas laterales y de sus reflejos. Si no alcanza la VRAM, se usa la
+ * resolución normal. */
+#define TOP_AA_WIDTH 480
 
 static const char *MSG_DSP =
 	"No se pudo iniciar el audio: falta el firmware del DSP.\n\n"
@@ -243,10 +251,35 @@ static void handle_player_events(void)
 /* Dibujo                                                                   */
 /* ------------------------------------------------------------------------ */
 
+static C3D_RenderTarget *create_top_target(gfx3dSide_t side)
+{
+	C3D_RenderTarget *t = C3D_RenderTargetCreate(TOP_AA_WIDTH, 400, GPU_RB_RGBA8, GPU_RB_DEPTH16);
+
+	if (t != NULL)
+	{
+		C3D_RenderTargetSetOutput(t, GFX_TOP, side, TRANSFER_FLAGS(GX_TRANSFER_SCALE_X));
+		return t;
+	}
+
+	t = C3D_RenderTargetCreate(240, 400, GPU_RB_RGBA8, GPU_RB_DEPTH16);
+	if (t != NULL)
+		C3D_RenderTargetSetOutput(t, GFX_TOP, side, DISPLAY_TRANSFER_FLAGS);
+
+	return t;
+}
+
+/* Como C2D_SceneBegin, pero el área de dibujo siempre mide 400x240 aunque el
+ * búfer tenga el doble de líneas por el antialiasing. */
+static void top_scene_begin(C3D_RenderTarget *target)
+{
+	C2D_SceneBegin(target);
+	C2D_SceneSize(240, 400, true);
+}
+
 static void draw_top(C3D_RenderTarget *target, float iod)
 {
 	C2D_TargetClear(target, C2D_Color32(0, 0, 0, 255));
-	C2D_SceneBegin(target);
+	top_scene_begin(target);
 	ui_draw_top_background();
 
 	if (s_lib.nalbums > 0)
@@ -255,7 +288,7 @@ static void draw_top(C3D_RenderTarget *target, float iod)
 		C2D_Flush();
 		coverflow_draw(st.pos, s_lib.nalbums, iod);
 		C2D_Prepare();
-		C2D_SceneBegin(target);
+		top_scene_begin(target);
 		ui_draw_top_overlay(&st);
 	}
 	else
@@ -301,7 +334,7 @@ static void render_message(const char *title, const char *l1, const char *l2, co
 	for (int eye = 0; eye < 2; eye++)
 	{
 		C2D_TargetClear(s_top[eye], C2D_Color32(0, 0, 0, 255));
-		C2D_SceneBegin(s_top[eye]);
+		top_scene_begin(s_top[eye]);
 		ui_draw_message_top(title, l1, l2);
 	}
 
@@ -628,10 +661,8 @@ int main(int argc, char **argv)
 	C2D_Init(C2D_DEFAULT_MAX_OBJECTS);
 	C2D_Prepare();
 
-	s_top[0] = C3D_RenderTargetCreate(240, 400, GPU_RB_RGBA8, GPU_RB_DEPTH16);
-	C3D_RenderTargetSetOutput(s_top[0], GFX_TOP, GFX_LEFT, DISPLAY_TRANSFER_FLAGS);
-	s_top[1] = C3D_RenderTargetCreate(240, 400, GPU_RB_RGBA8, GPU_RB_DEPTH16);
-	C3D_RenderTargetSetOutput(s_top[1], GFX_TOP, GFX_RIGHT, DISPLAY_TRANSFER_FLAGS);
+	s_top[0] = create_top_target(GFX_LEFT);
+	s_top[1] = create_top_target(GFX_RIGHT);
 	s_bottom = C2D_CreateScreenTarget(GFX_BOTTOM, GFX_LEFT);
 
 	ui_init();

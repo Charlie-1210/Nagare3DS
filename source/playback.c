@@ -51,15 +51,52 @@ bool isPlaying(void)
  *
  * \param	infoIn	Playback information.
  */
+/* ctrflow: 4 búferes en vez de 2. Con 2, mientras suena uno hay que decodificar
+ * el otro en ~0.2 s; con 4 queda casi 1 s de margen, así una lectura lenta de
+ * la SD (p. ej. mientras se cargan portadas) o un FLAC pesado no cortan el
+ * sonido. Se llenan dos para empezar rápido y los demás ya sonando. */
+#define NBUF		4
+#define NBUF_START	2
+
+static bool fillBuffer(struct decoder_fn* decoder, ndspWaveBuf* wb, int16_t* data)
+{
+	uint64_t read = (*decoder->decode)(data);
+
+	if(read == 0)
+		return false;
+
+	if(read > decoder->buffSize)
+		read = decoder->buffSize;
+
+	wb->data_vaddr = data;
+	wb->nsamples = (u32)(read / (*decoder->channels)());
+
+	/* El DSP lee directo de la RAM: hay que vaciar la caché del CPU ANTES
+	 * de entregarle el búfer. */
+	DSP_FlushDataCache(data, (u32)(read * sizeof(int16_t)));
+	ndspChnWaveBufAdd(CHANNEL, wb);
+	return true;
+}
+
+static bool buffersBusy(const ndspWaveBuf* wb)
+{
+	for(int i = 0; i < NBUF; i++)
+	{
+		if(wb[i].status == NDSP_WBUF_QUEUED || wb[i].status == NDSP_WBUF_PLAYING)
+			return true;
+	}
+
+	return false;
+}
+
 void playFile(void* infoIn)
 {
 	struct decoder_fn decoder = { 0 };
 	struct playbackInfo_t* info = infoIn;
 	/* ctrflow: las variables se declaran arriba para que los goto no se
 	 * salten inicializaciones. */
-	int16_t*		buffer1 = NULL;
-	int16_t*		buffer2 = NULL;
-	ndspWaveBuf		waveBuf[2];
+	int16_t*		buffer[NBUF] = { NULL };
+	ndspWaveBuf		waveBuf[NBUF];
 	bool			lastbuf = false;
 	int				ret = -1;
 	const char*		file = info->file;
@@ -117,6 +154,7 @@ void playFile(void* infoIn)
 	if((*decoder.channels)() > 2 || (*decoder.channels)() < 1)
 	{
 		errno = UNSUPPORTED_CHANNELS;
+		(*decoder.exit)();
 		goto err;
 	}
 
@@ -124,8 +162,17 @@ void playFile(void* infoIn)
 		info->samples_total = decoder.getFileSamples();
 
 	info->samples_per_second = decoder.rate() * decoder.channels();
-	buffer1 = linearAlloc(decoder.buffSize * sizeof(int16_t));
-	buffer2 = linearAlloc(decoder.buffSize * sizeof(int16_t));
+
+	for(int i = 0; i < NBUF; i++)
+	{
+		buffer[i] = linearAlloc(decoder.buffSize * sizeof(int16_t));
+		if(buffer[i] == NULL)
+		{
+			errno = ENOMEM;
+			(*decoder.exit)();
+			goto err;
+		}
+	}
 
 	ndspChnReset(CHANNEL);
 	ndspChnWaveBufClear(CHANNEL);
@@ -136,25 +183,12 @@ void playFile(void* infoIn)
 			(*decoder.channels)() == 2 ? NDSP_FORMAT_STEREO_PCM16 :
 			NDSP_FORMAT_MONO_PCM16);
 
-	if(buffer1 == NULL || buffer2 == NULL)
-	{
-		errno = ENOMEM;
-		(*decoder.exit)();
-		goto err;
-	}
-
-	/* ctrflow: el DSP lee directo de la RAM, así que hay que vaciar la caché
-	 * del CPU ANTES de entregarle cada búfer. */
 	memset(waveBuf, 0, sizeof(waveBuf));
-	waveBuf[0].nsamples = (*decoder.decode)(&buffer1[0]) / (*decoder.channels)();
-	waveBuf[0].data_vaddr = &buffer1[0];
-	DSP_FlushDataCache(buffer1, decoder.buffSize * sizeof(int16_t));
-	ndspChnWaveBufAdd(CHANNEL, &waveBuf[0]);
-
-	waveBuf[1].nsamples = (*decoder.decode)(&buffer2[0]) / (*decoder.channels)();
-	waveBuf[1].data_vaddr = &buffer2[0];
-	DSP_FlushDataCache(buffer2, decoder.buffSize * sizeof(int16_t));
-	ndspChnWaveBufAdd(CHANNEL, &waveBuf[1]);
+	for(int i = 0; i < NBUF_START && lastbuf == false; i++)
+	{
+		if(fillBuffer(&decoder, &waveBuf[i], buffer[i]) == false)
+			lastbuf = true;
+	}
 
 	/**
 	 * There may be a chance that the music has not started by the time we get
@@ -162,7 +196,8 @@ void playFile(void* infoIn)
 	 * ctrflow: con pausa y límite de tiempo, para no acaparar el CPU.
 	 */
 	waitStart = osGetTime();
-	while(ndspChnIsPlaying(CHANNEL) == false && osGetTime() - waitStart < 2000)
+	while(ndspChnIsPlaying(CHANNEL) == false && buffersBusy(waveBuf) &&
+			osGetTime() - waitStart < 2000)
 		svcSleepThread(1000 * 1000);
 
 	while(stop == false)
@@ -171,48 +206,37 @@ void playFile(void* infoIn)
 		 * despertar este hilo 10 000 veces por segundo. */
 		svcSleepThread(1000 * 1000);
 
-		/* When the last buffer has finished playing, break. */
-		if(lastbuf == true && waveBuf[0].status == NDSP_WBUF_DONE &&
-				waveBuf[1].status == NDSP_WBUF_DONE)
-			break;
-
-		if(ndspChnIsPaused(CHANNEL) == true || lastbuf == true)
-			continue;
-
-		if(waveBuf[0].status == NDSP_WBUF_DONE)
+		/* When the last buffer has finished playing, break.
+		 * ctrflow: también si el archivo era más corto que un búfer. */
+		if(lastbuf == true)
 		{
-			size_t read = (*decoder.decode)(&buffer1[0]);
-			/* The previous block of samples have finished playing,
-			 * so accumulate them here. */
-			info->samples_played += waveBuf[0].nsamples * decoder.channels();
+			if(buffersBusy(waveBuf) == false)
+				break;
 
-			if(read <= 0)
-			{
-				lastbuf = true;
-				continue;
-			}
-			else if(read < decoder.buffSize)
-				waveBuf[0].nsamples = read / (*decoder.channels)();
-
-			DSP_FlushDataCache(buffer1, decoder.buffSize * sizeof(int16_t));
-			ndspChnWaveBufAdd(CHANNEL, &waveBuf[0]);
+			continue;
 		}
 
-		if(waveBuf[1].status == NDSP_WBUF_DONE)
+		if(ndspChnIsPaused(CHANNEL) == true)
+			continue;
+
+		/* Rellenar los búferes que ya sonaron (DONE) y estrenar los que
+		 * aún no se usan (FREE). El orden no importa: cada búfer lleva el
+		 * siguiente pedazo de la canción y se forma al final de la cola. */
+		for(int i = 0; i < NBUF && lastbuf == false && stop == false; i++)
 		{
-			size_t read = (*decoder.decode)(&buffer2[0]);
-			info->samples_played += waveBuf[1].nsamples * decoder.channels();
-
-			if(read <= 0)
+			if(waveBuf[i].status == NDSP_WBUF_DONE)
 			{
-				lastbuf = true;
-				continue;
+				/* The previous block of samples have finished playing,
+				 * so accumulate them here. */
+				info->samples_played += waveBuf[i].nsamples * decoder.channels();
+				waveBuf[i].status = NDSP_WBUF_FREE;
 			}
-			else if(read < decoder.buffSize)
-				waveBuf[1].nsamples = read / (*decoder.channels)();
 
-			DSP_FlushDataCache(buffer2, decoder.buffSize * sizeof(int16_t));
-			ndspChnWaveBufAdd(CHANNEL, &waveBuf[1]);
+			if(waveBuf[i].status != NDSP_WBUF_FREE)
+				continue;
+
+			if(fillBuffer(&decoder, &waveBuf[i], buffer[i]) == false)
+				lastbuf = true;
 		}
 	}
 
@@ -224,8 +248,8 @@ out:
 		ndspExit();
 	}
 
-	linearFree(buffer1);
-	linearFree(buffer2);
+	for(int i = 0; i < NBUF; i++)
+		linearFree(buffer[i]);
 
 	/* Signal Watchdog thread that we've stopped playing.
 	 * ctrflow: si hubo error, se conserva el código (no se pisa con -1). */

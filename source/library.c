@@ -640,20 +640,119 @@ static void read_tags(struct scan *sc, const char *path, struct tags *t)
 	}
 }
 
+/* Reparte en álbumes las canciones de una carpeta. Llega group[i] agrupado
+ * por la etiqueta de álbum y sale el grupo definitivo; tag[g] es la etiqueta
+ * que da título al grupo g, o NULL si se titula con el nombre de la carpeta.
+ * Devuelve cuántos grupos quedaron.
+ *
+ * Regla: cada carpeta es un álbum, salvo que tenga dos o más álbumes «de
+ * verdad» (la misma etiqueta en 2+ canciones). Así, un sencillo que trae su
+ * propia etiqueta dentro de una carpeta de canciones variadas no aparece
+ * como un álbum aparte. Con varios álbumes de verdad, cada uno va por su
+ * lado y lo demás (sin etiqueta o de una sola canción) se junta con el
+ * nombre de la carpeta. En la raíz de la música siempre se separan.
+ *
+ * count, rep y map son espacio de trabajo de al menos ngroups enteros. */
+static int regroup(const struct tags *t, int n, int *group, int ngroups,
+		int split, int *count, int *rep, int *map, const char **tag)
+{
+	int real = 0, best = -1, total = 0, loose = -1, k = 0;
+
+	for (int g = 0; g < ngroups; g++)
+	{
+		count[g] = 0;
+		rep[g] = -1;
+		map[g] = -1;
+	}
+
+	for (int i = 0; i < n; i++)
+	{
+		int g = group[i];
+
+		if (g < 0)
+			continue;
+
+		if (rep[g] < 0)
+			rep[g] = i;
+		count[g]++;
+		total++;
+	}
+
+	for (int g = 0; g < ngroups; g++)
+	{
+		if (count[g] == 0 || t[rep[g]].album[0] == '\0')
+			continue;
+
+		if (count[g] >= 2)
+			real++;
+		if (best < 0 || count[g] > count[best])
+			best = g;
+	}
+
+	if (!split && real <= 1)
+	{
+		/* Toda la carpeta es un álbum: se titula con la etiqueta que tenga
+		 * más de la mitad de las canciones (una carpeta con un solo archivo
+		 * también usa la suya); si no, con el nombre de la carpeta. */
+		if (total == 0)
+			return 0;
+
+		tag[0] = (best >= 0 && 2 * count[best] > total) ? t[rep[best]].album : NULL;
+		for (int i = 0; i < n; i++)
+			if (group[i] >= 0)
+				group[i] = 0;
+
+		return 1;
+	}
+
+	for (int i = 0; i < n; i++)
+	{
+		int g = group[i];
+
+		if (g < 0)
+			continue;
+
+		if (count[g] >= 2 && t[rep[g]].album[0] != '\0')
+		{
+			if (map[g] < 0)
+			{
+				map[g] = k;
+				tag[k++] = t[rep[g]].album;
+			}
+			group[i] = map[g];
+		}
+		else
+		{
+			if (loose < 0)
+			{
+				loose = k;
+				tag[k++] = NULL;
+			}
+			group[i] = loose;
+		}
+	}
+
+	return k;
+}
+
 static void process_dir(struct scan *sc, const char *dir, const char *dir_name,
 		const char *parent_name, int depth, struct namelist *audio,
 		struct namelist *images)
 {
 	struct tags *t = calloc((size_t)audio->n, sizeof(*t));
 	int         *group = calloc((size_t)audio->n, sizeof(int));
+	int         *work = calloc(3 * ((size_t)audio->n + 1), sizeof(int));
+	const char **gtag = calloc((size_t)audio->n + 1, sizeof(char *));
 	int          ngroups = 0;
 	const char  *best_img = NULL;
 	int          best_score = 1000;
 
-	if (t == NULL || group == NULL)
+	if (t == NULL || group == NULL || work == NULL || gtag == NULL)
 	{
 		free(t);
 		free(group);
+		free(work);
+		free(gtag);
 		return;
 	}
 
@@ -693,6 +792,10 @@ static void process_dir(struct scan *sc, const char *dir, const char *dir_name,
 			group[i] = ngroups++;
 	}
 
+	/* 2b. Una carpeta = un álbum, salvo que tenga varios álbumes completos */
+	ngroups = regroup(t, audio->n, group, ngroups, depth == 0, work,
+			work + audio->n + 1, work + 2 * (audio->n + 1), gtag);
+
 	/* 3. Imagen de la carpeta */
 	for (int i = 0; i < images->n; i++)
 	{
@@ -709,9 +812,10 @@ static void process_dir(struct scan *sc, const char *dir, const char *dir_name,
 	for (int g = 0; g < ngroups; g++)
 	{
 		struct album *al;
-		const char   *album_tag = NULL;
+		const char   *title_tag = gtag[g]; /* NULL: título = carpeta */
 		const char   *aa = NULL;  /* artista del álbum (etiqueta) */
 		const char   *common = NULL;
+		int           aa_mixed = 0;
 		int           many = 0;
 		int           n = 0;
 
@@ -721,10 +825,28 @@ static void process_dir(struct scan *sc, const char *dir, const char *dir_name,
 				continue;
 
 			n++;
-			if (album_tag == NULL)
-				album_tag = t[i].album;
-			if (aa == NULL && t[i].album_artist[0] != '\0')
-				aa = t[i].album_artist;
+
+			if (title_tag != NULL)
+			{
+				/* Álbum con etiqueta: mandan sus canciones, no las que se le
+				 * juntaron de otros álbumes. */
+				if (strcasecmp(t[i].album, title_tag) != 0)
+					continue;
+				if (aa == NULL && t[i].album_artist[0] != '\0')
+					aa = t[i].album_artist;
+			}
+			else
+			{
+				/* Carpeta de canciones variadas: el artista del álbum solo
+				 * cuenta si todas lo tienen igual (un sencillo no manda). */
+				if (t[i].album_artist[0] == '\0')
+					aa_mixed = 1;
+				else if (aa == NULL)
+					aa = t[i].album_artist;
+				else if (strcasecmp(aa, t[i].album_artist) != 0)
+					aa_mixed = 1;
+			}
+
 			if (t[i].artist[0] != '\0')
 			{
 				if (common == NULL)
@@ -734,11 +856,14 @@ static void process_dir(struct scan *sc, const char *dir, const char *dir_name,
 			}
 		}
 
+		if (aa_mixed)
+			aa = NULL;
+
 		if (n == 0 || (al = new_album(sc)) == NULL)
 			continue;
 
-		if (album_tag != NULL && album_tag[0] != '\0')
-			al->title = xstrdup(album_tag);
+		if (title_tag != NULL)
+			al->title = xstrdup(title_tag);
 		else
 			al->title = xstrdup(depth == 0 ? TXT_LOOSE : dir_name);
 
@@ -755,7 +880,7 @@ static void process_dir(struct scan *sc, const char *dir, const char *dir_name,
 
 		al->dir = xstrdup(dir);
 		al->folder_image = best_img ? path_join(dir, best_img) : NULL;
-		al->dir_albums = ngroups;
+		al->dir_albums = ngroups; /* grupos ya definitivos */
 		al->key = library_hash(al->title, library_hash("\x1f", library_hash(dir, LIBRARY_HASH_INIT)));
 		al->tracks = calloc((size_t)n, sizeof(struct track));
 
@@ -772,9 +897,15 @@ static void process_dir(struct scan *sc, const char *dir, const char *dir_name,
 		for (int i = 0; i < audio->n; i++)
 		{
 			struct track *tr;
+			int           moved;
 
 			if (group[i] != g)
 				continue;
+
+			/* Canción que trae la etiqueta de otro álbum: su número de pista
+			 * no significa nada aquí, se ordena por nombre de archivo. */
+			moved = t[i].album[0] != '\0' &&
+				(title_tag == NULL || strcasecmp(t[i].album, title_tag) != 0);
 
 			tr = &al->tracks[al->ntracks++];
 			tr->path = xstrdup(t[i].path);
@@ -782,8 +913,8 @@ static void process_dir(struct scan *sc, const char *dir, const char *dir_name,
 				title_from_filename(base_name(t[i].path));
 			tr->artist = (t[i].artist[0] && strcasecmp(t[i].artist, al->artist) != 0) ?
 				xstrdup(t[i].artist) : NULL;
-			tr->track = t[i].track;
-			tr->disc = t[i].disc;
+			tr->track = moved ? 0 : t[i].track;
+			tr->disc = moved ? 0 : t[i].disc;
 		}
 
 		qsort(al->tracks, (size_t)al->ntracks, sizeof(struct track), cmp_tracks);
@@ -801,6 +932,8 @@ static void process_dir(struct scan *sc, const char *dir, const char *dir_name,
 
 	free(t);
 	free(group);
+	free(work);
+	free(gtag);
 }
 
 static void scan_dir(struct scan *sc, const char *dir, const char *parent_name, int depth)

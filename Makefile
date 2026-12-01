@@ -76,6 +76,10 @@ UNIQUE_ID := 0xFC0F1
 
 SYSTEM_MODE := 64MB
 SYSTEM_MODE_EXT := Legacy
+# ctrflow: en la New 3DS el .cia arranca ya a 804 MHz con caché L2 (en la
+# Old 3DS se ignora). El .3dsx lo pide al iniciar con osSetSpeedupEnable.
+CPU_SPEED := 804MHz
+ENABLE_L2_CACHE := true
 
 ICON_FLAGS := --flags visible,ratingrequired,recordusage --cero 153 --esrb 153 --usk 153 --pegigen 153 --pegiptr 153 --pegibbfc 153 --cob 153 --grb 153 --cgsrr 153
 
@@ -92,5 +96,11 @@ include buildtools/make_base
 # ni zip). El resultado queda en output/3ds-arm/3ds/ctrflow/ctrflow.3dsx
 .PHONY: 3dsx
 3dsx: $(TARGET_OUTPUT_DIR)/3ds/$(STRIPPED_NAME)/$(STRIPPED_NAME).3dsx
+	@echo "Listo: $<"
+
+# ctrflow: "make cia" compila el instalable para el menú HOME (necesita
+# makerom y bannertool, ver README). Queda en output/3ds-arm/ctrflow.cia
+.PHONY: cia
+cia: $(TARGET_OUTPUT_DIR)/$(STRIPPED_NAME).cia
 	@echo "Listo: $<"
 

@@ -30,6 +30,14 @@ jobs:
         with:
           submodules: recursive
 
+      # ctrflow: el Makefile usa xxd para meter el shader del Cover Flow en el
+      # programa, y la imagen de devkitPro no lo trae.
+      - name: Install xxd
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends xxd || apt-get install -y --no-install-recommends vim-common
+          xxd -v
+
       - name: Install makerom & bannertool (Linux x64)
         run: |
          MAKEROM_VER=makerom-v0.18.4

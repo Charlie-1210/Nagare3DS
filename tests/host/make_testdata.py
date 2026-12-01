@@ -150,6 +150,37 @@ for fn in ["03 - Tercera.wav", "1 - Primera.wav", "2_Segunda.wav", "1979.wav"]:
 path = os.path.join(MUSIC, "suelta.mp3"); mp3(path, 3, "Suelta", "Nadie", "", None)
 expect[path] = dict(title="Suelta", artist="Nadie", album="")
 os.makedirs(os.path.join(MUSIC, ".oculta")); tone(os.path.join(MUSIC, ".oculta", "no.mp3"), "mp3")
+# ... y un sencillo con su propia etiqueta, también en la raíz: va a "Canciones sueltas"
+path = os.path.join(MUSIC, "sencillo.mp3"); mp3(path, 4, "Sencillo", "Alguien", "Sencillo Raiz", "3")
+expect[path] = dict(title="Sencillo", artist="Alguien", album="Sencillo Raiz", track=3)
+
+# 8) Variadas: canciones sin álbum + un sencillo con su propia etiqueta (caso real:
+#    "I Wanna Be Yours (Violin Version)" salía como álbum aparte)
+d = os.path.join(MUSIC, "Variadas"); os.makedirs(d)
+for fn, title, artist in [("Banda Tierra.mp3", "Banda", "Banda Tierra Sagrada"), ("Golden brown.mp3", "Golden", "Mashup"), ("Yeyo.mp3", "Yeyo", "Baby V")]:
+    path = os.path.join(d, fn); mp3(path, 3, title, artist, "", None)
+    expect[path] = dict(title=title, artist=artist, album="")
+path = os.path.join(d, "I Wanna Be Yours.mp3")
+mp3(path, 4, "I Wanna Be Yours (Violin Version)", "NIKOLAUS", "I Wanna Be Yours (Violin Version)", "1", albumartist="NIKOLAUS")
+expect[path] = dict(title="I Wanna Be Yours (Violin Version)", artist="NIKOLAUS", album="I Wanna Be Yours (Violin Version)", album_artist="NIKOLAUS", track=1)
+
+# 9) Dos álbumes completos en una carpeta, más una canción sin álbum y un sencillo
+d = os.path.join(MUSIC, "Dos Albumes"); os.makedirs(d)
+for fn, title, album, trk in [("f1.mp3", "F uno", "Album F", "1"), ("f2.mp3", "F dos", "Album F", "2"),
+                              ("g1.mp3", "G uno", "Album G", "1"), ("g2.mp3", "G dos", "Album G", "2"),
+                              ("h1.mp3", "H sencillo", "Album H", "5")]:
+    path = os.path.join(d, fn); mp3(path, 4, title, "Banda F", album, trk)
+    expect[path] = dict(title=title, artist="Banda F", album=album, track=int(trk))
+path = os.path.join(d, "z.mp3"); mp3(path, 4, "Sin album", "Banda F", "", None)
+expect[path] = dict(title="Sin album", artist="Banda F", album="")
+
+# 10) Álbum con una pista extra que trae otra etiqueta (va al final, no al principio)
+d = os.path.join(MUSIC, "Con Extra"); os.makedirs(d)
+for i in (1, 2, 3):
+    path = os.path.join(d, f"{i:02d}.mp3"); mp3(path, 4, f"X {i}", "Banda X", "Album X", str(i), albumartist="Banda X")
+    expect[path] = dict(title=f"X {i}", artist="Banda X", album="Album X", album_artist="Banda X", track=i)
+path = os.path.join(d, "00 extra.mp3"); mp3(path, 4, "Extra", "Invitado", "Album X (Bonus)", "1", albumartist="Otro")
+expect[path] = dict(title="Extra", artist="Invitado", album="Album X (Bonus)", album_artist="Otro", track=1)
 
 json.dump(expect, open(os.path.join(ROOT, "expect.json"), "w"), ensure_ascii=False, indent=1)
 print("archivos:", len(expect))

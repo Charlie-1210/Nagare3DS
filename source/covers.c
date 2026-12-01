@@ -91,7 +91,7 @@ static int read_file(const char *path, u8 **out, size_t *len)
 
 	rewind(f);
 	buf = malloc((size_t)n);
-	if (buf == NULL || fread(buf, 1, (size_t)n, f) != (size_t)n)
+	if (buf == NULL || meta_fread(buf, (size_t)n, f) != (size_t)n)
 	{
 		free(buf);
 		fclose(f);
