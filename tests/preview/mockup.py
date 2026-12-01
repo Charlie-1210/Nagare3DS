@@ -1,5 +1,6 @@
 """Maqueta de ambas pantallas (las coordenadas copian las de ui.c)."""
 import math
+import os
 from PIL import Image, ImageDraw, ImageFont
 from render_preview import render, fake_cover, font
 
@@ -57,5 +58,5 @@ out.paste(top.resize((400 * S, 240 * S), Image.NEAREST), (30, 30))
 bx = (W - 320 * S) // 2
 dd.rounded_rectangle([bx - 20, 240 * S + 60, bx + 320 * S + 20, 240 * S * 2 + 80], 24, fill=(52, 54, 62))
 out.paste(bot.resize((320 * S, 240 * S), Image.NEAREST), (bx, 240 * S + 70))
-out.save("/home/claude/ctrflow/meta/maqueta.png")
+out.save(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "meta", "maqueta.png"))
 print(out.size)

@@ -1,5 +1,5 @@
 /**
- * ctrflow - biblioteca musical.
+ * Nagare3DS - biblioteca musical.
  *
  * Recorre la carpeta de música y arma la lista de álbumes:
  *  - Un álbum = carpeta + etiqueta "álbum" (si en una carpeta hay canciones
@@ -13,8 +13,8 @@
  *
  * No depende de la 3DS: se puede probar en la PC.
  */
-#ifndef CTRFLOW_LIBRARY_H
-#define CTRFLOW_LIBRARY_H
+#ifndef NAGARE_LIBRARY_H
+#define NAGARE_LIBRARY_H
 
 #include <stdint.h>
 

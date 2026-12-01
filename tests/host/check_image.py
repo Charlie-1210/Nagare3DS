@@ -52,12 +52,20 @@ def check(path, tag):
     Image.fromarray(ph[:, :, :3]).save("/tmp/placeholder.png")
     return ok and diff.mean() < 1.5
 
-import glob
+import json
+
+# test_meta guarda la portada del archivo número N (en el orden de
+# check_meta.py) como /tmp/nagare_pic_N.bin; se busca por nombre para que
+# agregar archivos de prueba no mueva los números.
+MUSIC = "/tmp/nagare_test/music/"
+PATHS = sorted(json.load(open("/tmp/nagare_test/expect.json")))
+
+def pic(rel):
+    return f"/tmp/nagare_pic_{PATHS.index(MUSIC + rel) + 1}.bin"
+
 res = []
-res.append(check("/tmp/ctrflow_test/music/Artista Uno/Segundo/cover.jpg", "jpg500"))
-for i in [1, 4, 6]:
-    pass
-res.append(check("/tmp/ctrflow_pic_4.bin", "png800x500"))   # PNG no cuadrada (FLAC)
-res.append(check("/tmp/ctrflow_pic_16.bin", "jpg1400"))     # JPEG grande (Opus)
-res.append(check("/tmp/ctrflow_pic_1.bin", "progresivo"))   # JPEG progresivo (MP3)
+res.append(check(MUSIC + "Artista Uno/Segundo/cover.jpg", "jpg500"))
+res.append(check(pic("Artista Uno/Segundo/1.flac"), "png800x500"))            # PNG no cuadrada (FLAC)
+res.append(check(pic("Vocaloid/Album Opus/01 track.opus"), "jpg1400"))         # JPEG grande (Opus)
+res.append(check(pic("Artista Uno/Primer Álbum/01 - a.mp3"), "progresivo"))    # JPEG progresivo (MP3)
 print("TODO OK" if all(res) else "HAY FALLAS")

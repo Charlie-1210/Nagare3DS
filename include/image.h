@@ -1,5 +1,5 @@
 /**
- * ctrflow - procesamiento de portadas.
+ * Nagare3DS - procesamiento de portadas.
  *
  * Decodifica JPEG/PNG (stb_image), recorta al centro en cuadrado, reduce a
  * COVER_SIZE x COVER_SIZE, genera mipmaps y los acomoda en el formato
@@ -7,8 +7,8 @@
  *
  * No depende de la 3DS: se puede probar en la PC.
  */
-#ifndef CTRFLOW_IMAGE_H
-#define CTRFLOW_IMAGE_H
+#ifndef NAGARE_IMAGE_H
+#define NAGARE_IMAGE_H
 
 #include <stddef.h>
 #include <stdint.h>

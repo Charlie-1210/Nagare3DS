@@ -1,5 +1,5 @@
 /**
- * ctrflow - render del Cover Flow (ver coverflow.h y flowlayout.h).
+ * Nagare3DS - render del Cover Flow (ver coverflow.h y flowlayout.h).
  */
 #include <3ds.h>
 #include <citro3d.h>

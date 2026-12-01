@@ -1,8 +1,8 @@
 /**
- * ctrflow - render del Cover Flow en la pantalla superior (citro3d).
+ * Nagare3DS - render del Cover Flow en la pantalla superior (citro3d).
  */
-#ifndef CTRFLOW_COVERFLOW_H
-#define CTRFLOW_COVERFLOW_H
+#ifndef NAGARE_COVERFLOW_H
+#define NAGARE_COVERFLOW_H
 
 #include <stdbool.h>
 

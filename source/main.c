@@ -1,5 +1,5 @@
 /**
- * ctrflow - reproductor de música con Cover Flow para la Nintendo 3DS.
+ * Nagare3DS - reproductor de música con Cover Flow para la Nintendo 3DS.
  *
  * Fork de ctrmus - 3DS Music Player, Copyright (C) 2016 Mahyar Koshkouei.
  * Se conserva su motor de reproducción (playback.c y los decodificadores);
@@ -27,7 +27,8 @@
 #include "ui.h"
 
 #define MUSIC_DIR   "sdmc:/music"
-#define APP_DIR     "sdmc:/3ds/ctrflow"
+#define APP_DIR     "sdmc:/3ds/Nagare3DS"
+#define OLD_APP_DIR "sdmc:/3ds/ctrflow"   /* nombre anterior del proyecto */
 #define TAGS_CACHE  APP_DIR "/tags.bin"
 #define COVER_CACHE APP_DIR "/covers"
 #define STATE_FILE  APP_DIR "/state.txt"
@@ -48,7 +49,7 @@
 static const char *MSG_DSP =
 	"No se pudo iniciar el audio: falta el firmware del DSP.\n\n"
 	"Abre el menú Rosalina (L + Abajo + SELECT), entra a "
-	"Miscellaneous options > Dump DSP firmware y vuelve a abrir ctrflow.";
+	"Miscellaneous options > Dump DSP firmware y vuelve a abrir Nagare.";
 
 static const char *MSG_EMPTY =
 	"No encontré música en la SD.\n\n"
@@ -397,6 +398,24 @@ static void save_state(void)
 	fclose(f);
 }
 
+/* Antes el proyecto se llamaba ctrflow y guardaba sus datos en otra carpeta:
+ * se mudan la caché de etiquetas, las portadas y el último álbum para no
+ * escanear todo de nuevo. Solo se mueve lo que aún no existe en la nueva. */
+static void migrate_one(const char *from, const char *to)
+{
+	struct stat st;
+
+	if (stat(from, &st) == 0 && stat(to, &st) != 0)
+		rename(from, to);
+}
+
+static void migrate_old_data(void)
+{
+	migrate_one(OLD_APP_DIR "/tags.bin", TAGS_CACHE);
+	migrate_one(OLD_APP_DIR "/state.txt", STATE_FILE);
+	migrate_one(OLD_APP_DIR "/covers", COVER_CACHE);
+}
+
 static void load_library(bool rescan)
 {
 	u64 last = 0;
@@ -674,6 +693,7 @@ int main(int argc, char **argv)
 
 	mkdir("sdmc:/3ds", 0777);
 	mkdir(APP_DIR, 0777);
+	migrate_old_data();
 
 	ptmu_ok = R_SUCCEEDED(ptmuInit());
 	lcd_ok = R_SUCCEEDED(gspLcdInit());

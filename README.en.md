@@ -1,11 +1,14 @@
-# ctrflow — Cover Flow for the Nintendo 3DS
+# Nagare3DS — your albums in 3D on the Nintendo 3DS
 
 *[Versión en español → README.md](README.md)*
 
 A music player for the 3DS with a **Cover Flow**-style interface, like the old iPhone/iPod:
 your album covers in 3D, with reflections, flipped with the D-Pad, the Circle Pad or your finger.
+*Nagare* (流れ) means "flow" or "stream" in Japanese.
+
 It is a fork of [ctrmus](https://github.com/deltabeard/ctrmus) by Deltabeard: its audio engine
-(MP3, FLAC, Opus, Vorbis, WAV, SID) is kept and the console-style interface was replaced.
+(MP3, FLAC, Opus, Vorbis, WAV, SID) is kept and the console-style interface was replaced. It was
+previously called **ctrflow**.
 
 ![Mockup of both screens](meta/maqueta.png)
 
@@ -21,6 +24,8 @@ the text uses the system font.)*
   them when displaying (anti-aliasing), so the slanted edges of the covers don't look jagged.
 - **Automatic covers**: embedded art (ID3 in MP3, FLAC, Ogg Vorbis and Opus) or a `cover.jpg` /
   `folder.jpg` / `front.png` in the folder. If there's none, a coloured vinyl is drawn.
+- **Albums and singles like Apple Music**: songs are grouped by their album tag, so every
+  single shows up with its own cover even when they share a folder.
 - **Fast**: covers are decoded on a background thread (on core 2 on the New 3DS) and cached on
   the SD card as thumbnails; tags are cached too.
 - **Audio headroom**: four audio buffers (about one second of sound ahead), so a slow SD read
@@ -59,22 +64,30 @@ music/
       01 - Song.mp3
       02 - Another.flac
       cover.jpg        (optional if the songs have embedded art)
+  Singles/
+    Some single.mp3    (with its own album tag and cover)
+    Another single.mp3
 ```
 
-**Each folder is an album.** The title comes from the songs' "album" tag; if they have none,
-from the folder name (and the artist from the parent folder).
+Albums are built **from each song's "Album" tag**, like Apple Music:
 
-- A folder of assorted songs (for example `Mixed/` with MP3s from different places) is **one
-  album** named after the folder, even if a song carries its own album tag.
-- If a folder holds **two or more complete albums** (two or more songs sharing each album
-  tag), they are split; whatever is left keeps the folder name.
-- Loose songs in the root of `music/` go to "Canciones sueltas" (loose songs).
+- **Songs from an album** (even if you only have one): they carry the album's name in the
+  "Album" tag and its cover. They show up together as that album.
+- **Singles**: the "Album" tag holds the single's name (usually the same as the song) and its
+  cover. Each one shows up on its own with its cover, even if they all live in the same folder.
+- **Songs without an album tag**: they are grouped into an album named after the folder (and
+  the artist comes from the parent folder). Loose songs in the root of `music/` go to
+  "Canciones sueltas" (loose songs).
+
+To edit tags and covers on a PC you can use [Kid3](https://kid3.kde.org/): fill in Title,
+Artist, Album and Album Artist, drag the picture onto the cover box and save. Then press
+**SELECT** on the console to regenerate the covers.
 
 ## Hi-res FLAC (24-bit, 48 kHz or more)
 
-"Hi-res" FLAC files are much heavier to decode and may stutter on an **Old 3DS**. ctrflow now
-keeps more audio buffered, but if such an album still stutters, convert it to 16-bit / 44.1 kHz;
-on the 3DS speaker or headphones there's no audible difference.
+"Hi-res" FLAC files are much heavier to decode and may stutter on an **Old 3DS**. Nagare3DS keeps
+more audio buffered than ctrmus, but if such an album still stutters, convert it to 16-bit /
+44.1 kHz; on the 3DS speaker or headphones there's no audible difference.
 
 On Linux or macOS, this script copies your music to another folder, converting only the FLAC
 files that need it (tags and cover art are kept; everything else is copied as is):
@@ -98,16 +111,20 @@ You need custom firmware (Luma3DS).
 
 **Option A — HOME Menu (`.cia`):**
 
-1. Copy `ctrflow.cia` to the SD card (for example to `sdmc:/cias/`).
-2. In **FBI**: *SD* → the folder you used → `ctrflow.cia` → *Install CIA*.
-3. It shows up on the HOME Menu with its icon, like any game.
+1. Copy `Nagare3DS.cia` to the SD card (for example to `sdmc:/cias/`).
+2. In **FBI**: *SD* → the folder you used → `Nagare3DS.cia` → *Install CIA*.
+3. It shows up on the HOME Menu as **Nagare**, with its icon, like any game.
 
-**Option B — Homebrew Launcher (`.3dsx`):** copy `ctrflow.3dsx` to
-`sdmc:/3ds/ctrflow/ctrflow.3dsx` and open it from the Homebrew Launcher.
+**Option B — Homebrew Launcher (`.3dsx`):** copy `Nagare3DS.3dsx` to
+`sdmc:/3ds/Nagare3DS/Nagare3DS.3dsx` and open it from the Homebrew Launcher.
 
-The first launch takes a moment to read the tags. ctrflow keeps its data in
-`sdmc:/3ds/ctrflow/` (`tags.bin`, `covers/`, `state.txt`); you can delete that folder at any
+The first launch takes a moment to read the tags. Nagare3DS keeps its data in
+`sdmc:/3ds/Nagare3DS/` (`tags.bin`, `covers/`, `state.txt`); you can delete that folder at any
 time and it will be rebuilt.
+
+**Coming from ctrflow:** the new `.cia` replaces the old one on the HOME Menu (no duplicate icon)
+and, on first launch, moves your cache and last album from `sdmc:/3ds/ctrflow/` to the new
+folder. You can delete `sdmc:/3ds/ctrflow/` afterwards.
 
 ## Building
 
@@ -128,7 +145,7 @@ time and it will be rebuilt.
    make 3dsx
    ```
 
-   It ends up in `output/3ds-arm/3ds/ctrflow/ctrflow.3dsx`.
+   It ends up in `output/3ds-arm/3ds/Nagare3DS/Nagare3DS.3dsx`.
 
 3. The `.cia` also needs `makerom` and `bannertool` in your `PATH` (see the commands in the
    Spanish README, or the GitHub workflow), then:
@@ -137,12 +154,14 @@ time and it will be rebuilt.
    make cia
    ```
 
-   It ends up in `output/3ds-arm/ctrflow.cia`. Plain `make` builds everything (`.3dsx`, `.cia`,
+   It ends up in `output/3ds-arm/Nagare3DS.cia`. Plain `make` builds everything (`.3dsx`, `.cia`,
    `.3ds` and a `.zip`).
 
-**Without installing anything:** push the project to GitHub and the workflow in
-`.github/workflows/3ds.yml` builds the `.3dsx`, `.cia` and `.3ds` with the official devkitPro
-image and uploads them as an artifact.
+**Without installing anything:** every push to GitHub runs the workflow in
+`.github/workflows/3ds.yml`, which builds the `.3dsx`, `.cia` and `.3ds` with the official
+devkitPro image and uploads them as the **Nagare3DS-build** artifact in the *Actions* tab.
+
+The version number lives in the `Makefile` (`APP_VERSION`).
 
 ## Code layout
 
@@ -159,6 +178,7 @@ image and uploads them as an artifact.
 | `source/player.c` | Controls ctrmus' playback thread |
 | `source/playback.c` and decoders | ctrmus' original audio engine (with fixes) |
 | `tools/convertir_flac.sh` | Converts hi-res FLAC to 16-bit / 44.1 kHz |
+| `tools/hacer_banner.py` | Rewrites the text of the HOME Menu banner |
 
 ## Tests
 
@@ -170,7 +190,7 @@ the tag reader with damaged files.
 ## Credits and licence
 
 - [ctrmus](https://github.com/deltabeard/ctrmus) © 2016 Mahyar Koshkouei (Deltabeard) and
-  contributors — GPLv3. ctrflow started as a fork of ctrmus; its original README is in
+  contributors — GPLv3. Nagare3DS started as a fork of ctrmus; its original README is in
   `README.ctrmus.md`.
 - The banner music is a modified version of
   ["Rad Adventure" by Scott Holmes](http://freemusicarchive.org/music/Scott_Holmes/) (the same
@@ -179,7 +199,7 @@ the tag reader with damaged files.
 - [dr_libs](https://github.com/mackron/dr_libs) by David Reid — public domain / MIT-0.
 - libctru, citro3d and citro2d by devkitPro.
 
-ctrflow is released under the same **GPLv3** licence (see `LICENSE`).
+Nagare3DS is released under the same **GPLv3** licence (see `LICENSE`).
 
 *Cover Flow is a trademark of Apple Inc. This project is not affiliated with Apple; the name only
 describes the style of the interface.*

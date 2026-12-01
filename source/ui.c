@@ -1,5 +1,5 @@
 /**
- * ctrflow - interfaz 2D con citro2d (ver ui.h).
+ * Nagare3DS - interfaz 2D con citro2d (ver ui.h).
  *
  * Todo se dibuja con la fuente del sistema de la 3DS, que incluye kana y
  * kanji, así que los títulos en japonés se ven bien.

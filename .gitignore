@@ -57,7 +57,7 @@ tags
 [._]*.un~
 
 
-# ctrflow: binarios de pruebas en la PC
+# Nagare3DS: binarios de pruebas en la PC
 tests/host/test_meta
 tests/host/test_image
 tests/host/test_library

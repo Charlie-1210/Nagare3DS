@@ -1,5 +1,5 @@
 /**
- * ctrflow - geometría del Cover Flow.
+ * Nagare3DS - geometría del Cover Flow.
  *
  * Todo en unidades del mundo: cada portada mide 1x1, la cámara está en el
  * origen mirando hacia -Z. Es solo matemática (sin la 3DS) para poder usar
@@ -7,8 +7,8 @@
  *
  * Si quieres cambiar el "look", estos son los números a mover.
  */
-#ifndef CTRFLOW_FLOWLAYOUT_H
-#define CTRFLOW_FLOWLAYOUT_H
+#ifndef NAGARE_FLOWLAYOUT_H
+#define NAGARE_FLOWLAYOUT_H
 
 #include <math.h>
 

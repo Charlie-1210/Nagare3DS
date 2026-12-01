@@ -7,7 +7,7 @@ from mutagen.flac import FLAC, Picture
 from mutagen.oggvorbis import OggVorbis
 from mutagen.oggopus import OggOpus
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else "/tmp/ctrflow_test"
+ROOT = sys.argv[1] if len(sys.argv) > 1 else "/tmp/nagare_test"
 MUSIC = os.path.join(ROOT, "music")
 shutil.rmtree(ROOT, ignore_errors=True)
 os.makedirs(MUSIC)
@@ -150,12 +150,13 @@ for fn in ["03 - Tercera.wav", "1 - Primera.wav", "2_Segunda.wav", "1979.wav"]:
 path = os.path.join(MUSIC, "suelta.mp3"); mp3(path, 3, "Suelta", "Nadie", "", None)
 expect[path] = dict(title="Suelta", artist="Nadie", album="")
 os.makedirs(os.path.join(MUSIC, ".oculta")); tone(os.path.join(MUSIC, ".oculta", "no.mp3"), "mp3")
-# ... y un sencillo con su propia etiqueta, también en la raíz: va a "Canciones sueltas"
+# ... y un sencillo con su propia etiqueta, también en la raíz: sale como su propio álbum
 path = os.path.join(MUSIC, "sencillo.mp3"); mp3(path, 4, "Sencillo", "Alguien", "Sencillo Raiz", "3")
 expect[path] = dict(title="Sencillo", artist="Alguien", album="Sencillo Raiz", track=3)
 
-# 8) Variadas: canciones sin álbum + un sencillo con su propia etiqueta (caso real:
-#    "I Wanna Be Yours (Violin Version)" salía como álbum aparte)
+# 8) Variadas: canciones sin álbum + un sencillo con su propia etiqueta. Como en
+#    Apple Music, el sencillo sale aparte (con su portada) y el resto va con el
+#    nombre de la carpeta.
 d = os.path.join(MUSIC, "Variadas"); os.makedirs(d)
 for fn, title, artist in [("Banda Tierra.mp3", "Banda", "Banda Tierra Sagrada"), ("Golden brown.mp3", "Golden", "Mashup"), ("Yeyo.mp3", "Yeyo", "Baby V")]:
     path = os.path.join(d, fn); mp3(path, 3, title, artist, "", None)
@@ -164,7 +165,7 @@ path = os.path.join(d, "I Wanna Be Yours.mp3")
 mp3(path, 4, "I Wanna Be Yours (Violin Version)", "NIKOLAUS", "I Wanna Be Yours (Violin Version)", "1", albumartist="NIKOLAUS")
 expect[path] = dict(title="I Wanna Be Yours (Violin Version)", artist="NIKOLAUS", album="I Wanna Be Yours (Violin Version)", album_artist="NIKOLAUS", track=1)
 
-# 9) Dos álbumes completos en una carpeta, más una canción sin álbum y un sencillo
+# 9) Dos álbumes en una carpeta, más una canción sin álbum y un sencillo
 d = os.path.join(MUSIC, "Dos Albumes"); os.makedirs(d)
 for fn, title, album, trk in [("f1.mp3", "F uno", "Album F", "1"), ("f2.mp3", "F dos", "Album F", "2"),
                               ("g1.mp3", "G uno", "Album G", "1"), ("g2.mp3", "G dos", "Album G", "2"),
@@ -174,7 +175,7 @@ for fn, title, album, trk in [("f1.mp3", "F uno", "Album F", "1"), ("f2.mp3", "F
 path = os.path.join(d, "z.mp3"); mp3(path, 4, "Sin album", "Banda F", "", None)
 expect[path] = dict(title="Sin album", artist="Banda F", album="")
 
-# 10) Álbum con una pista extra que trae otra etiqueta (va al final, no al principio)
+# 10) Álbum con una pista extra que trae otra etiqueta (sale como otro álbum)
 d = os.path.join(MUSIC, "Con Extra"); os.makedirs(d)
 for i in (1, 2, 3):
     path = os.path.join(d, f"{i:02d}.mp3"); mp3(path, 4, f"X {i}", "Banda X", "Album X", str(i), albumartist="Banda X")

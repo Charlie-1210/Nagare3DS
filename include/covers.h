@@ -1,13 +1,13 @@
 /**
- * ctrflow - caché de portadas en la GPU.
+ * Nagare3DS - caché de portadas en la GPU.
  *
  * Hay un número fijo de "ranuras" de textura. Cada cuadro se asignan a los
  * álbumes cercanos al centro del Cover Flow y un hilo en segundo plano las
  * llena (de la caché en la SD o decodificando la imagen). Así el carrusel
  * nunca se traba aunque una portada tarde en decodificarse.
  */
-#ifndef CTRFLOW_COVERS_H
-#define CTRFLOW_COVERS_H
+#ifndef NAGARE_COVERS_H
+#define NAGARE_COVERS_H
 
 #include <stdbool.h>
 #include <citro3d.h>

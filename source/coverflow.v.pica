@@ -1,4 +1,4 @@
-; ctrflow - shader de vértices del Cover Flow (PICA200)
+; Nagare3DS - shader de vértices del Cover Flow (PICA200)
 ;
 ; Transforma cada vértice con modelView y projection, pasa las coordenadas
 ; de textura tal cual y multiplica el color del vértice por "tint" (sirve

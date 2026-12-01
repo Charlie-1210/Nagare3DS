@@ -1,5 +1,5 @@
 /**
- * ctrflow - lector de metadatos y portadas embebidas.
+ * Nagare3DS - lector de metadatos y portadas embebidas.
  * Ver meta.h para los formatos soportados.
  */
 #include <ctype.h>

@@ -1,5 +1,5 @@
 /**
- * ctrflow - procesamiento de portadas (ver image.h).
+ * Nagare3DS - procesamiento de portadas (ver image.h).
  */
 #include <math.h>
 #include <stdlib.h>

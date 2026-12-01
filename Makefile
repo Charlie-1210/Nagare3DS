@@ -39,7 +39,7 @@ endif
 
 # COMMON CONFIGURATION #
 
-NAME := ctrflow
+NAME := Nagare3DS
 
 BUILD_DIR := build
 OUTPUT_DIR := output
@@ -49,18 +49,18 @@ SOURCE_DIRS := source
 EXTRA_OUTPUT_FILES :=
 
 LIBRARY_DIRS := $(DEVKITPRO)/libctru $(DEVKITPRO)/portlibs/armv6k $(DEVKITPRO)/portlibs/3ds
-# ctrflow: citro2d/citro3d para la interfaz (deben ir antes de ctru)
+# Nagare3DS: citro2d/citro3d para la interfaz (deben ir antes de ctru)
 LIBRARIES := citro2d citro3d sidplay mpg123 vorbisidec opusfile opus ogg ctru m
 
 BUILD_FLAGS := -Wall -Wextra -I$(DEVKITPRO)/portlibs/armv6k/include/opus -I$(DEVKITPRO)/portlibs/3ds/include/opus -O3 -g3 -ffunction-sections -fdata-sections
 # -O0 -g3 -fstack-protector-strong -fsanitize=undefined -fsanitize-trap
 RUN_FLAGS :=
 
-# ctrflow: si no hay etiquetas de git (p. ej. bajaste un .zip), usa 1.0.0
-VERSION_PARTS := $(subst ., ,$(shell git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || true))
-ifeq ($(words $(VERSION_PARTS)),0)
-    VERSION_PARTS := 1 0 0
-endif
+# Nagare3DS: la versión se escribe aquí (súbela en cada versión nueva y crea la
+# etiqueta vX.Y.Z igual en GitHub). No se lee de git para que los .zip y las
+# compilaciones de GitHub Actions salgan con el mismo número.
+APP_VERSION := 1.1.0
+VERSION_PARTS := $(subst ., ,$(APP_VERSION))
 
 VERSION_MAJOR := $(word 1, $(VERSION_PARTS))
 VERSION_MINOR := $(word 2, $(VERSION_PARTS))
@@ -68,15 +68,17 @@ VERSION_MICRO := $(word 3, $(VERSION_PARTS))
 
 # 3DS CONFIGURATION #
 
-TITLE := $(NAME)
-DESCRIPTION := Musica con Cover Flow (fork de ctrmus)
+# Nagare3DS: en el menú HOME se ve como "Nagare". UNIQUE_ID es el mismo que
+# usaba ctrflow, así el .cia nuevo reemplaza al viejo en vez de duplicarlo.
+TITLE := Nagare
+DESCRIPTION := Musica con portadas en 3D (basado en ctrmus)
 AUTHOR := Aia, basado en ctrmus de Deltabeard
-PRODUCT_CODE := CTR-P-CFLW
+PRODUCT_CODE := CTR-P-NGRE
 UNIQUE_ID := 0xFC0F1
 
 SYSTEM_MODE := 64MB
 SYSTEM_MODE_EXT := Legacy
-# ctrflow: en la New 3DS el .cia arranca ya a 804 MHz con caché L2 (en la
+# Nagare3DS: en la New 3DS el .cia arranca ya a 804 MHz con caché L2 (en la
 # Old 3DS se ignora). El .3dsx lo pide al iniciar con osSetSpeedupEnable.
 CPU_SPEED := 804MHz
 ENABLE_L2_CACHE := true
@@ -92,14 +94,14 @@ ICON := meta/icon.png
 
 include buildtools/make_base
 
-# ctrflow: "make 3dsx" compila solo el .3dsx (no necesita makerom, bannertool
-# ni zip). El resultado queda en output/3ds-arm/3ds/ctrflow/ctrflow.3dsx
+# Nagare3DS: "make 3dsx" compila solo el .3dsx (no necesita makerom, bannertool
+# ni zip). El resultado queda en output/3ds-arm/3ds/Nagare3DS/Nagare3DS.3dsx
 .PHONY: 3dsx
 3dsx: $(TARGET_OUTPUT_DIR)/3ds/$(STRIPPED_NAME)/$(STRIPPED_NAME).3dsx
 	@echo "Listo: $<"
 
-# ctrflow: "make cia" compila el instalable para el menú HOME (necesita
-# makerom y bannertool, ver README). Queda en output/3ds-arm/ctrflow.cia
+# Nagare3DS: "make cia" compila el instalable para el menú HOME (necesita
+# makerom y bannertool, ver README). Queda en output/3ds-arm/Nagare3DS.cia
 .PHONY: cia
 cia: $(TARGET_OUTPUT_DIR)/$(STRIPPED_NAME).cia
 	@echo "Listo: $<"

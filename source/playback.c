@@ -51,7 +51,7 @@ bool isPlaying(void)
  *
  * \param	infoIn	Playback information.
  */
-/* ctrflow: 4 búferes en vez de 2. Con 2, mientras suena uno hay que decodificar
+/* Nagare3DS: 4 búferes en vez de 2. Con 2, mientras suena uno hay que decodificar
  * el otro en ~0.2 s; con 4 queda casi 1 s de margen, así una lectura lenta de
  * la SD (p. ej. mientras se cargan portadas) o un FLAC pesado no cortan el
  * sonido. Se llenan dos para empezar rápido y los demás ya sonando. */
@@ -93,7 +93,7 @@ void playFile(void* infoIn)
 {
 	struct decoder_fn decoder = { 0 };
 	struct playbackInfo_t* info = infoIn;
-	/* ctrflow: las variables se declaran arriba para que los goto no se
+	/* Nagare3DS: las variables se declaran arriba para que los goto no se
 	 * salten inicializaciones. */
 	int16_t*		buffer[NBUF] = { NULL };
 	ndspWaveBuf		waveBuf[NBUF];
@@ -193,7 +193,7 @@ void playFile(void* infoIn)
 	/**
 	 * There may be a chance that the music has not started by the time we get
 	 * to the while loop. So we ensure that music has started here.
-	 * ctrflow: con pausa y límite de tiempo, para no acaparar el CPU.
+	 * Nagare3DS: con pausa y límite de tiempo, para no acaparar el CPU.
 	 */
 	waitStart = osGetTime();
 	while(ndspChnIsPlaying(CHANNEL) == false && buffersBusy(waveBuf) &&
@@ -202,12 +202,12 @@ void playFile(void* infoIn)
 
 	while(stop == false)
 	{
-		/* ctrflow: 1 ms basta (cada búfer dura más de 180 ms) y evita
+		/* Nagare3DS: 1 ms basta (cada búfer dura más de 180 ms) y evita
 		 * despertar este hilo 10 000 veces por segundo. */
 		svcSleepThread(1000 * 1000);
 
 		/* When the last buffer has finished playing, break.
-		 * ctrflow: también si el archivo era más corto que un búfer. */
+		 * Nagare3DS: también si el archivo era más corto que un búfer. */
 		if(lastbuf == true)
 		{
 			if(buffersBusy(waveBuf) == false)
@@ -252,7 +252,7 @@ out:
 		linearFree(buffer[i]);
 
 	/* Signal Watchdog thread that we've stopped playing.
-	 * ctrflow: si hubo error, se conserva el código (no se pisa con -1). */
+	 * Nagare3DS: si hubo error, se conserva el código (no se pisa con -1). */
 	if(failed == false)
 	{
 		*info->errInfo->error = -1;

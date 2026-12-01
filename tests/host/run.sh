@@ -9,10 +9,10 @@ CF="-std=gnu11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -I$INC"
 gcc $CF -o test_meta test_meta.c $SRC/meta.c
 gcc $CF -o test_library test_library.c $SRC/library.c $SRC/meta.c
 gcc $CF -O2 -o test_image test_image.c $SRC/image.c $SRC/stb_image_impl.c -lm
-python3 make_testdata.py /tmp/ctrflow_test
-python3 check_meta.py /tmp/ctrflow_test
+python3 make_testdata.py /tmp/nagare_test
+python3 check_meta.py /tmp/nagare_test
 python3 fuzz_meta.py
-rm -f /tmp/ctrflow_tags.bin
-./test_library /tmp/ctrflow_test/music /tmp/ctrflow_tags.bin
-python3 check_meta.py /tmp/ctrflow_test > /dev/null   # vuelve a dejar las imágenes de referencia
+rm -f /tmp/nagare_tags.bin
+./test_library /tmp/nagare_test/music /tmp/nagare_tags.bin
+python3 check_meta.py /tmp/nagare_test > /dev/null   # vuelve a dejar las imágenes de referencia
 python3 check_image.py

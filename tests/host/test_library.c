@@ -17,26 +17,30 @@ struct want
 };
 
 static const struct want wants[] = {
-	/* un sencillo con etiqueta propia dentro de una carpeta variada se queda en ella */
-	{ "Variadas",          4, "Varios artistas", 1, { "Banda", "Golden", "I Wanna Be Yours (Violin Version)", "Yeyo" } },
-	/* dos álbumes completos en una carpeta se separan; lo demás va con el nombre de la carpeta */
-	{ "Album F",           2, "Banda F",         3, { "F uno", "F dos" } },
-	{ "Album G",           2, "Banda F",         3, { "G uno", "G dos" } },
-	{ "Dos Albumes",       2, "Banda F",         3, { "H sencillo", "Sin album" } },
-	/* pista extra con otra etiqueta: se une al álbum y va al final */
-	{ "Album X",           4, "Banda X",         1, { "X 1", "X 2", "X 3", "Extra" } },
+	/* Como Apple Music: lo que no tiene etiqueta de álbum va con el nombre de
+	 * la carpeta, y un sencillo con su propia etiqueta sale aparte */
+	{ "Variadas",          3, "Varios artistas", 2, { "Banda", "Golden", "Yeyo" } },
+	{ "I Wanna Be Yours (Violin Version)", 1, "NIKOLAUS", 2, { "I Wanna Be Yours (Violin Version)" } },
+	/* varios álbumes en una carpeta: uno por etiqueta */
+	{ "Album F",           2, "Banda F",         4, { "F uno", "F dos" } },
+	{ "Album G",           2, "Banda F",         4, { "G uno", "G dos" } },
+	{ "Album H",           1, "Banda F",         4, { "H sencillo" } },
+	{ "Dos Albumes",       1, "Banda F",         4, { "Sin album" } },
+	{ "Album X",           3, "Banda X",         2, { "X 1", "X 2", "X 3" } },
+	{ "Album X (Bonus)",   1, "Otro",            2, { "Extra" } },
 	/* raíz de /music */
-	{ "Canciones sueltas", 2, "Varios artistas", 1, { "Sencillo", "Suelta" } },
-	{ "Mezcla",            6, "Varios artistas", 1, { "Viejito" } },
+	{ "Canciones sueltas", 1, "Nadie",           2, { "Suelta" } },
+	{ "Sencillo Raiz",     1, "Alguien",         2, { "Sencillo" } },
+	/* ID3 raros: cada etiqueta es su álbum; el disco 2 va después del 1 */
+	{ "Álbum A",           2, "Banda A",         5, { "Otra de A", "Cuatro" } },
+	{ "Album B",           1, "Señor",           5, { "Viejito" } },
+	{ "Album C",           1, "Banda C",         5, { "Vieja Escuela" } },
+	{ "Album D",           1, "Banda D",         5, { "Desincronizada" } },
+	{ "Album E",           1, "Banda E",         5, { "Tamanio malo" } },
 	/* carpeta con un solo archivo: usa su etiqueta, no el nombre de la carpeta */
 	{ "Vorbis Album",      1, "Varios",          1, { "Vorbis Song" } },
 	{ "Sin Etiquetas",     4, "Artista desconocido", 1, { "Primera", "Segunda", "Tercera", "1979" } },
 	{ "Primer Álbum",      3, "Artista Uno",     1, { NULL } },
-};
-
-/* Estos sencillos ya no deben salir como álbum aparte */
-static const char *const unwanted[] = {
-	"I Wanna Be Yours (Violin Version)", "Album H", "Album X (Bonus)", "Sencillo Raiz", "Álbum A",
 };
 
 static int check(const struct library *lib)
@@ -72,18 +76,6 @@ static int check(const struct library *lib)
 			{
 				printf("FALLA: «%s» pista %d es «%s», esperaba «%s»\n", e->title, j,
 					j < a->ntracks ? a->tracks[j].title : "-", e->order[j]);
-				fails++;
-			}
-		}
-	}
-
-	for (size_t u = 0; u < sizeof(unwanted) / sizeof(unwanted[0]); u++)
-	{
-		for (int i = 0; i < lib->nalbums; i++)
-		{
-			if (strcmp(lib->albums[i].title, unwanted[u]) == 0)
-			{
-				printf("FALLA: «%s» salió como álbum aparte\n", unwanted[u]);
 				fails++;
 			}
 		}

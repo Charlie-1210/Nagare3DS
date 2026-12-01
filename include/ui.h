@@ -1,9 +1,9 @@
 /**
- * ctrflow - interfaz 2D (citro2d): textos sobre el carrusel, pantalla
+ * Nagare3DS - interfaz 2D (citro2d): textos sobre el carrusel, pantalla
  * inferior con la lista de canciones y controles táctiles.
  */
-#ifndef CTRFLOW_UI_H
-#define CTRFLOW_UI_H
+#ifndef NAGARE_UI_H
+#define NAGARE_UI_H
 
 #include <stdbool.h>
 #include <citro2d.h>

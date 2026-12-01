@@ -1,11 +1,11 @@
 /**
- * ctrflow - control de reproducción.
+ * Nagare3DS - control de reproducción.
  *
  * Envuelve el hilo de reproducción original de ctrmus (playback.c) para
  * que la interfaz solo tenga que decir "toca esto", "pausa" o "para".
  */
-#ifndef CTRFLOW_PLAYER_H
-#define CTRFLOW_PLAYER_H
+#ifndef NAGARE_PLAYER_H
+#define NAGARE_PLAYER_H
 
 #include <stdbool.h>
 

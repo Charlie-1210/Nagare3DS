@@ -1,5 +1,5 @@
 /**
- * ctrflow - control de reproducción (ver player.h).
+ * Nagare3DS - control de reproducción (ver player.h).
  */
 #include <3ds.h>
 #include <stdio.h>

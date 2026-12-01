@@ -1,5 +1,5 @@
 /**
- * ctrflow - caché de portadas en la GPU (ver covers.h).
+ * Nagare3DS - caché de portadas en la GPU (ver covers.h).
  *
  * Reglas para que GPU, hilo principal y cargador no se pisen:
  *  - Solo el hilo principal escribe en la memoria de las texturas, y solo

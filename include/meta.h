@@ -1,5 +1,5 @@
 /**
- * ctrflow - lector de metadatos y portadas embebidas.
+ * Nagare3DS - lector de metadatos y portadas embebidas.
  *
  * Soporta:
  *  - MP3 (ID3v2.2 / 2.3 / 2.4 y ID3v1 como respaldo)
@@ -8,8 +8,8 @@
  *
  * No depende de la 3DS: solo usa stdio, así que se puede probar en la PC.
  */
-#ifndef CTRFLOW_META_H
-#define CTRFLOW_META_H
+#ifndef NAGARE_META_H
+#define NAGARE_META_H
 
 #include <stddef.h>
 #include <stdint.h>

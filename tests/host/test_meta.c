@@ -18,7 +18,7 @@ int main(int argc, char **argv)
 			!strcmp(m.album, t.album) && !strcmp(m.album_artist, t.album_artist) &&
 			m.track == t.track && m.disc == t.disc && t.pic == NULL;
 
-		snprintf(out, sizeof(out), "/tmp/ctrflow_pic_%d.bin", i);
+		snprintf(out, sizeof(out), "/tmp/nagare_pic_%d.bin", i);
 		if (m.pic)
 		{
 			FILE *f = fopen(out, "wb");
