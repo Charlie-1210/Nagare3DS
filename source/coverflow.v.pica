@@ -1,0 +1,46 @@
+; ctrflow - shader de vértices del Cover Flow (PICA200)
+;
+; Transforma cada vértice con modelView y projection, pasa las coordenadas
+; de textura tal cual y multiplica el color del vértice por "tint" (sirve
+; para oscurecer las portadas laterales y para el desvanecido al cargar).
+
+; Uniformes
+.fvec projection[4], modelView[4], tint
+
+; Constantes
+.constf consts(1.0, 0.0, 0.0, 0.0)
+.alias  ones consts.xxxx
+
+; Salidas
+.out outpos position
+.out outtc0 texcoord0
+.out outclr color
+
+; Entradas
+.alias inpos v0
+.alias intex v1
+.alias inclr v2
+
+.proc main
+	; r0 = (inpos.xyz, 1.0)
+	mov r0.xyz, inpos
+	mov r0.w,   ones
+
+	; r1 = modelView * r0
+	dp4 r1.x, modelView[0], r0
+	dp4 r1.y, modelView[1], r0
+	dp4 r1.z, modelView[2], r0
+	dp4 r1.w, modelView[3], r0
+
+	; outpos = projection * r1
+	dp4 outpos.x, projection[0], r1
+	dp4 outpos.y, projection[1], r1
+	dp4 outpos.z, projection[2], r1
+	dp4 outpos.w, projection[3], r1
+
+	mov outtc0, intex
+	; (en PICA200 el segundo operando no puede ser un uniforme)
+	mul outclr, tint, inclr
+
+	end
+.end

@@ -2,7 +2,7 @@ name: Build (3DS)
 
 on:
   push:
-    branches: [ master, actions ]
+    branches: [ master, main, coverflow, actions ]
   pull_request:
   workflow_dispatch:
 
@@ -49,6 +49,6 @@ jobs:
       - name: Upload artefacts
         uses: actions/upload-artifact@v4
         with:
-          name: ctrmus-build
+          name: ctrflow-build
           path: output
           if-no-files-found: warn
