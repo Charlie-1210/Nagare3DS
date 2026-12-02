@@ -83,14 +83,17 @@ To edit tags and covers on a PC you can use [Kid3](https://kid3.kde.org/): fill 
 Artist, Album and Album Artist, drag the picture onto the cover box and save. Then press
 **SELECT** on the console to regenerate the covers.
 
-## Hi-res FLAC (24-bit, 48 kHz or more)
+## Hi-res FLAC and huge covers
 
-"Hi-res" FLAC files are much heavier to decode and may stutter on an **Old 3DS**. Nagare3DS keeps
-more audio buffered than ctrmus, but if such an album still stutters, convert it to 16-bit /
-44.1 kHz; on the 3DS speaker or headphones there's no audible difference.
+"Hi-res" FLAC files (24-bit, 48 kHz or more) are much heavier to decode and stutter on an
+**Old 3DS**. Convert them to 16-bit / 44.1 kHz; on the 3DS speaker or headphones there's no
+audible difference.
 
-On Linux or macOS, this script copies your music to another folder, converting only the FLAC
-files that need it (tags and cover art are kept; everything else is copied as is):
+Those albums usually come with huge covers too (3000 px or more). The 3DS doesn't have enough
+memory to open such an image and shows the vinyl instead. Shrinking them to 1000 px is enough.
+
+On Linux or macOS, this script copies your music to another folder doing both things only where
+needed (tags are kept; everything else is copied as is):
 
 ```sh
 tools/convertir_flac.sh ~/Music ~/Music-3DS
@@ -177,7 +180,7 @@ The version number lives in the `Makefile` (`APP_VERSION`).
 | `source/ui.c` | Text, bottom screen, touch buttons (citro2d) |
 | `source/player.c` | Controls ctrmus' playback thread |
 | `source/playback.c` and decoders | ctrmus' original audio engine (with fixes) |
-| `tools/convertir_flac.sh` | Converts hi-res FLAC to 16-bit / 44.1 kHz |
+| `tools/convertir_flac.sh` | Converts hi-res FLAC to 16-bit / 44.1 kHz and shrinks huge covers |
 | `tools/hacer_banner.py` | Rewrites the text of the HOME Menu banner |
 
 ## Tests

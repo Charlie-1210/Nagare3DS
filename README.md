@@ -84,14 +84,17 @@ Para poner etiquetas y portadas en la PC sirve [Kid3](https://kid3.kde.org/): ll
 Artista, Álbum y Artista del álbum, arrastras la imagen al recuadro de portada y guardas. Después,
 en la consola, presiona **SELECT** para que se regeneren las portadas.
 
-## FLAC de alta resolución (24 bits, 48 kHz o más)
+## FLAC de alta resolución y portadas gigantes
 
-Los FLAC "Hi-Res" pesan mucho más de decodificar y en la **Old 3DS** pueden trabarse. Nagare3DS
-deja más margen que ctrmus, pero si un álbum así se sigue cortando, conviértelo a 16 bits /
-44.1 kHz: en la bocina o en audífonos de la 3DS no se nota la diferencia.
+Los FLAC "Hi-Res" (24 bits, 48 kHz o más) pesan mucho más de decodificar y en la **Old 3DS** se
+traban. Conviértelos a 16 bits / 44.1 kHz: en la bocina o en audífonos de la 3DS no se nota la
+diferencia.
 
-En Linux o macOS, este script copia tu música a otra carpeta convirtiendo solo los FLAC que lo
-necesitan (conserva etiquetas y portada; lo demás se copia tal cual):
+Esos álbumes suelen traer además portadas enormes (3000 px o más). La 3DS no tiene memoria para
+abrir una imagen así y en su lugar muestra el disco de vinil. Basta con reducirlas a 1000 px.
+
+En Linux o macOS, este script copia tu música a otra carpeta haciendo las dos cosas solo donde
+hace falta (conserva las etiquetas; lo demás se copia tal cual):
 
 ```sh
 tools/convertir_flac.sh ~/Música ~/Música-3DS
@@ -215,7 +218,7 @@ La versión se cambia en el `Makefile` (`APP_VERSION`).
 | `source/ui.c` | Textos, pantalla de abajo, botones táctiles (citro2d) |
 | `source/player.c` | Control del hilo de reproducción de ctrmus |
 | `source/playback.c` y decodificadores | Motor de audio original de ctrmus (con arreglos) |
-| `tools/convertir_flac.sh` | Convierte FLAC de alta resolución a 16 bits / 44.1 kHz |
+| `tools/convertir_flac.sh` | Convierte FLAC de alta resolución a 16 bits / 44.1 kHz y reduce portadas gigantes |
 | `tools/hacer_banner.py` | Vuelve a escribir el texto del banner del menú HOME |
 
 ¿Quieres cambiar el look? Mueve los números de `include/flowlayout.h` (`FLOW_ANGLE_DEG`,
