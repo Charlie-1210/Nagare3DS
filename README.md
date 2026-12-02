@@ -25,6 +25,8 @@ programa; en la consola la letra es la fuente del sistema.)*
   dentadas.
 - **Portadas automáticas**: toma la imagen embebida (ID3 de MP3, FLAC, Ogg Vorbis y Opus) o un
   `cover.jpg` / `folder.jpg` / `front.png` de la carpeta. Si no hay, dibuja un vinil de color.
+  Las portadas JPEG gigantes (3000 px o más, normal o progresivo) se leen a 1/8 de su tamaño
+  para que quepan en la memoria de la 3DS.
 - **Álbumes y sencillos como en Apple Music**: se agrupan por la etiqueta de álbum, así cada
   sencillo sale con su propia portada aunque compartan carpeta.
 - **Rápido**: las portadas se decodifican en otro hilo (en la New 3DS en el núcleo 2) y se
@@ -90,8 +92,9 @@ Los FLAC "Hi-Res" (24 bits, 48 kHz o más) pesan mucho más de decodificar y en 
 traban. Conviértelos a 16 bits / 44.1 kHz: en la bocina o en audífonos de la 3DS no se nota la
 diferencia.
 
-Esos álbumes suelen traer además portadas enormes (3000 px o más). La 3DS no tiene memoria para
-abrir una imagen así y en su lugar muestra el disco de vinil. Basta con reducirlas a 1000 px.
+Esos álbumes suelen traer además portadas enormes (3000 px o más). Nagare3DS lee las JPEG a 1/8
+de su tamaño, pero una PNG así no cabe en la memoria de la 3DS y en su lugar sale el disco de
+vinil. Basta con reducirlas a 1000 px.
 
 En Linux o macOS, este script copia tu música a otra carpeta haciendo las dos cosas solo donde
 hace falta (conserva las etiquetas; lo demás se copia tal cual):
@@ -213,6 +216,7 @@ La versión se cambia en el `Makefile` (`APP_VERSION`).
 | `include/flowlayout.h` | **La geometría del Cover Flow**: ángulos, separación, reflejo, intensidad del 3D |
 | `source/covers.c` | Texturas de portadas: hilo cargador, caché en SD, subida a la GPU |
 | `source/image.c` | Decodifica JPEG/PNG (stb_image), recorta, reduce, mipmaps, formato de la GPU |
+| `source/jpeg_dc.c` | Lee portadas JPEG gigantes a 1/8 (solo los coeficientes DC), con poca memoria |
 | `source/meta.c` | Lee etiquetas y portadas embebidas (ID3v2/v1, FLAC, Vorbis, Opus) |
 | `source/library.c` | Escanea `/music`, arma álbumes, ordena, caché de etiquetas |
 | `source/ui.c` | Textos, pantalla de abajo, botones táctiles (citro2d) |
@@ -243,7 +247,8 @@ En `tests/` hay pruebas que corren en la PC (no necesitan la consola):
 - `tests/host/`: genera una biblioteca de prueba (MP3 v2.2/2.3/2.4, FLAC, Ogg, Opus, con
   japonés, emoji, desincronización ID3 e imágenes de varios tamaños) y verifica el lector de
   etiquetas, cómo se agrupan los álbumes y que la textura se muestree derecha **igual que el
-  rasterizador del emulador Azahar**. Incluye fuzzing del lector con archivos dañados.
+  rasterizador del emulador Azahar**. El lector de JPEG a 1/8 se compara contra libjpeg (sale
+  idéntico en gris, 4:4:4 y 4:2:2). Incluye fuzzing con archivos dañados.
 - `tests/preview/`: proyecta el carrusel con la matemática real de citro3d y dibuja una vista
   previa de la pantalla superior.
 - `tests/check_arm.sh`: compila todo para ARM11 contra los headers de libctru/citro2d/citro3d

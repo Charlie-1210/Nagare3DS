@@ -6,7 +6,17 @@
 #include <string.h>
 
 #include "image.h"
+#include "jpeg_dc.h"
 #include "stb_image.h"
+
+/* Portadas enormes: decodificarlas completas no cabe en la memoria de la 3DS
+ * (una de 3000x3000 pide 40-50 MB y a la app le quedan unos 30). Un JPEG así
+ * se lee a 1/8 con jpeg_dc.c: cada bloque de 8x8 se vuelve un píxel, que de
+ * sobra alcanza para 128 px. El progresivo, completo, pide todavía más
+ * memoria; por eso su límite es menor. */
+#define BIG_PIXELS      2500000u /* ~1580 x 1580 */
+#define BIG_PIXELS_PROG 1200000u /* ~1095 x 1095 */
+#define DC_MIN_SIDE     1024     /* a 1/8 deben quedar al menos 128 px */
 
 /* ------------------------------------------------------------------------ */
 /* Remuestreo por área (calidad decente al reducir mucho)                   */
@@ -162,18 +172,49 @@ static int resample_square(const uint8_t *rgb, int w, int h, uint8_t *out)
 	return 0;
 }
 
+static int cover_from_jpeg_dc(const uint8_t *data, size_t len, uint8_t *out_rgba)
+{
+	uint8_t *rgb;
+	int      w, h, ret;
+
+	if (jpeg_dc_decode(data, len, &rgb, &w, &h) != 0)
+		return -1;
+
+	ret = (w >= 8 && h >= 8) ? resample_square(rgb, w, h, out_rgba) : -1;
+	free(rgb);
+	return ret;
+}
+
 int image_cover_from_memory(const uint8_t *data, size_t len, uint8_t *out_rgba)
 {
 	int      w, h, comp;
+	int      jw = 0, jh = 0, prog = 0, jpeg;
 	uint8_t *rgb;
 	int      ret;
 
 	if (data == NULL || len == 0 || len > 0x7FFFFFFF)
 		return -1;
 
+	jpeg = jpeg_dc_info(data, len, &jw, &jh, &prog) == 0;
+	if (jpeg)
+	{
+		size_t px = (size_t)jw * (size_t)jh;
+
+		/* Si falla (p. ej. un JPEG en CMYK), se intenta igual con stb. */
+		if ((px > BIG_PIXELS || (prog && px > BIG_PIXELS_PROG)) &&
+				cover_from_jpeg_dc(data, len, out_rgba) == 0)
+			return 0;
+	}
+
 	rgb = stbi_load_from_memory(data, (int)len, &w, &h, &comp, 3);
 	if (rgb == NULL)
+	{
+		/* stb no pudo (lo normal: se quedó sin memoria): un JPEG grande
+		 * todavía se puede leer a 1/8. */
+		if (jpeg && jw >= DC_MIN_SIDE && jh >= DC_MIN_SIDE)
+			return cover_from_jpeg_dc(data, len, out_rgba);
 		return -1;
+	}
 
 	if (w < 8 || h < 8)
 	{

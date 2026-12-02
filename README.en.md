@@ -23,7 +23,9 @@ the text uses the system font.)*
 - **Smooth edges**: the top screen is rendered with twice the lines and the hardware averages
   them when displaying (anti-aliasing), so the slanted edges of the covers don't look jagged.
 - **Automatic covers**: embedded art (ID3 in MP3, FLAC, Ogg Vorbis and Opus) or a `cover.jpg` /
-  `folder.jpg` / `front.png` in the folder. If there's none, a coloured vinyl is drawn.
+  `folder.jpg` / `front.png` in the folder. If there's none, a coloured vinyl is drawn. Huge
+  JPEG covers (3000 px or more, baseline or progressive) are read at 1/8 size so they fit in
+  the 3DS memory.
 - **Albums and singles like Apple Music**: songs are grouped by their album tag, so every
   single shows up with its own cover even when they share a folder.
 - **Fast**: covers are decoded on a background thread (on core 2 on the New 3DS) and cached on
@@ -89,8 +91,9 @@ Artist, Album and Album Artist, drag the picture onto the cover box and save. Th
 **Old 3DS**. Convert them to 16-bit / 44.1 kHz; on the 3DS speaker or headphones there's no
 audible difference.
 
-Those albums usually come with huge covers too (3000 px or more). The 3DS doesn't have enough
-memory to open such an image and shows the vinyl instead. Shrinking them to 1000 px is enough.
+Those albums usually come with huge covers too (3000 px or more). Nagare3DS reads JPEG ones at
+1/8 size, but such a PNG doesn't fit in the 3DS memory and the vinyl shows up instead. Shrinking
+them to 1000 px is enough.
 
 On Linux or macOS, this script copies your music to another folder doing both things only where
 needed (tags are kept; everything else is copied as is):
@@ -175,6 +178,7 @@ The version number lives in the `Makefile` (`APP_VERSION`).
 | `include/flowlayout.h` | **The Cover Flow geometry**: angles, spacing, reflection, 3D depth |
 | `source/covers.c` | Cover textures: loader thread, SD cache, GPU upload |
 | `source/image.c` | JPEG/PNG decoding (stb_image), crop, downscale, mipmaps, GPU format |
+| `source/jpeg_dc.c` | Reads huge JPEG covers at 1/8 size (DC coefficients only) with little memory |
 | `source/meta.c` | Reads tags and embedded art (ID3v2/v1, FLAC, Vorbis, Opus) |
 | `source/library.c` | Scans `/music`, builds albums, sorts, tag cache |
 | `source/ui.c` | Text, bottom screen, touch buttons (citro2d) |
@@ -187,8 +191,9 @@ The version number lives in the `Makefile` (`APP_VERSION`).
 
 `tests/host/run.sh` runs on a PC (gcc, python3 with Pillow, numpy and mutagen, and ffmpeg): it
 generates a test library in many tag formats and checks the tag reader, how albums are grouped
-and that textures are sampled the same way as the Azahar emulator's rasterizer, plus fuzzing of
-the tag reader with damaged files.
+and that textures are sampled the same way as the Azahar emulator's rasterizer. The 1/8 JPEG
+reader is compared against libjpeg (identical for greyscale, 4:4:4 and 4:2:2). Damaged files are
+fuzzed too.
 
 ## Credits and licence
 

@@ -26,7 +26,7 @@ def untile(buf, size):
             img[row, x] = sample_like_azahar(buf, size, x, v)
     return img, size * size * 4
 
-def check(path, tag):
+def check(path, tag, tol=1.5):
     r = subprocess.run(["./test_image", path, "/tmp/o_rgba", "/tmp/o_gpu", "77", "/tmp/o_ph"], capture_output=True, text=True)
     print(r.stdout.strip())
     got = np.frombuffer(open("/tmp/o_rgba", "rb").read(), np.uint8).reshape(S, S, 4)
@@ -50,7 +50,7 @@ def check(path, tag):
     Image.fromarray(got[:, :, :3]).save(f"/tmp/cover_{tag}.png")
     ph = np.frombuffer(open("/tmp/o_ph", "rb").read(), np.uint8).reshape(S, S, 4)
     Image.fromarray(ph[:, :, :3]).save("/tmp/placeholder.png")
-    return ok and diff.mean() < 1.5
+    return ok and diff.mean() < tol
 
 import json
 
@@ -68,4 +68,24 @@ res.append(check(MUSIC + "Artista Uno/Segundo/cover.jpg", "jpg500"))
 res.append(check(pic("Artista Uno/Segundo/1.flac"), "png800x500"))            # PNG no cuadrada (FLAC)
 res.append(check(pic("Vocaloid/Album Opus/01 track.opus"), "jpg1400"))         # JPEG grande (Opus)
 res.append(check(pic("Artista Uno/Primer Álbum/01 - a.mp3"), "progresivo"))    # JPEG progresivo (MP3)
+
+# Portadas gigantes: van por jpeg_dc.c (1/8). Con un degradado y círculos,
+# el resultado a 128 px debe parecerse al de reducir la imagen completa. A
+# 1/8 se pierde algo de nitidez (y el recorte cae en la rejilla de 8 px), así
+# que se tolera más diferencia que decodificando completo.
+def gigante(w, h, progressive, path):
+    yy, xx = np.mgrid[0:h, 0:w]
+    arr = np.stack([xx * 255 // w, yy * 255 // h, (xx + yy) * 255 // (w + h)], -1).astype(np.uint8)
+    im = Image.fromarray(arr)
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    for k in range(6):
+        r = min(w, h) // (3 + k)
+        d.ellipse([w // 2 - r, h // 2 - r, w // 2 + r, h // 2 + r], outline=(255 - 40 * k, 40 * k, 200), width=max(4, r // 10))
+    im.save(path, "JPEG", quality=92, progressive=progressive)
+    return path
+
+res.append(check(gigante(3000, 3000, True, "/tmp/nagare_big_prog.jpg"), "gigante3000_prog", 1.5))
+res.append(check(gigante(2400, 1800, False, "/tmp/nagare_big_base.jpg"), "gigante2400_base", 4.0))
+res.append(check(gigante(1200, 1200, True, "/tmp/nagare_mid_prog.jpg"), "mediana1200_prog", 4.0))
 print("TODO OK" if all(res) else "HAY FALLAS")
