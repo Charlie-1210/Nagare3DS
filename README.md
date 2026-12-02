@@ -2,48 +2,93 @@
 
 *[English version → README.en.md](README.en.md)*
 
-Reproductor de música para la 3DS con una interfaz al estilo **Cover Flow** de los iPhone/iPod de
-antes: las portadas de tus álbumes en 3D, con reflejo, que pasas con la cruceta, el Circle Pad o
-el dedo. *Nagare* (流れ) significa «flujo» o «corriente» en japonés.
-
-Es un *fork* de [ctrmus](https://github.com/deltabeard/ctrmus) de Deltabeard: se conserva su motor
-de audio (MP3, FLAC, Opus, Vorbis, WAV, SID) y se reemplazó la interfaz de consola. Antes se
-llamaba **ctrflow**.
+Reproductor de música para la 3DS con una interfaz al estilo **Cover Flow** de los iPod de antes:
+las portadas de tus álbumes en 3D, con reflejo, que pasas con la cruceta, el Circle Pad o el
+dedo. *Nagare* (流れ) significa «flujo» o «corriente» en japonés. Está basado en
+[ctrmus](https://github.com/deltabeard/ctrmus) de Deltabeard.
 
 ![Maqueta de las dos pantallas](meta/maqueta.png)
 
-*(La imagen es una maqueta generada en la PC con la misma geometría y medidas que usa el
-programa; en la consola la letra es la fuente del sistema.)*
+*(Maqueta hecha en la PC con las mismas medidas que la app.)*
 
-## Qué tiene
+- Tus álbumes con su portada, en un carrusel en 3D (también con el 3D de la consola).
+- Reproduce MP3, FLAC, Ogg Vorbis, Opus y WAV, y lee sus etiquetas y portadas.
+- Títulos en japonés y coreano.
+- Sigue sonando con la tapa cerrada (con audífonos).
+- Se instala en el menú HOME como cualquier juego.
 
-- **Cover Flow en 3D real** (citro3d): portada central al frente, las demás en abanico, reflejo
-  y animación suave. Usa el **3D estereoscópico**: con el slider arriba la portada central sale
-  de la pantalla y las laterales se hunden.
-- **Bordes suavizados**: la pantalla de arriba se dibuja con el doble de líneas y el hardware las
-  promedia al mostrarla (antialiasing), así las orillas inclinadas de las portadas no se ven
-  dentadas.
-- **Portadas automáticas**: toma la imagen embebida (ID3 de MP3, FLAC, Ogg Vorbis y Opus) o un
-  `cover.jpg` / `folder.jpg` / `front.png` de la carpeta. Si no hay, dibuja un vinil de color.
-  Las portadas JPEG gigantes (3000 px o más, normal o progresivo) se leen a 1/8 de su tamaño
-  para que quepan en la memoria de la 3DS.
-- **Álbumes y sencillos como en Apple Music**: se agrupan por la etiqueta de álbum, así cada
-  sencillo sale con su propia portada aunque compartan carpeta.
-- **Rápido**: las portadas se decodifican en otro hilo (en la New 3DS en el núcleo 2) y se
-  guardan como miniaturas en la SD; las etiquetas también se guardan en caché.
-- **Audio con margen**: cuatro búferes (alrededor de un segundo de sonido por delante), así una
-  lectura lenta de la SD no corta la canción.
-- **Pantalla de abajo**: lista de canciones del álbum, lo que suena, barra de progreso y
-  botones táctiles.
-- **Títulos en japonés y coreano**: la fuente del sistema trae kana y kanji; para el Hangul,
-  que solo viene en las consolas coreanas, Nagare3DS lleva su propia fuente (Noto Sans CJK KR,
-  las 11 172 sílabas). Solo se carga si tu música tiene algo en coreano (ocupa unos 3 MB de
-  memoria) y se alinea con el resto del texto, así que títulos mezclados como
-  «Yes or No (Feat. 허윤진 of LE SSERAFIM & Crush)» se leen completos.
-- Reproduce el álbum en orden y pasa sola a la siguiente canción.
-- **Con la tapa cerrada** sigue sonando (audífonos) y apaga las pantallas.
-- Recuerda el último álbum que tenías seleccionado.
-- Se puede instalar en el **menú HOME** (CIA) o abrir desde el Homebrew Launcher (3DSX).
+## Instalación
+
+### Lo que necesitas
+
+- Una consola de la familia 3DS (3DS, 3DS XL, 2DS, New 3DS, New 3DS XL o New 2DS XL) con
+  **custom firmware** (Luma3DS) y la app **FBI**. Si tu consola todavía no lo tiene, sigue la
+  guía oficial: [3ds.hacks.guide](https://3ds.hacks.guide/es_ES/).
+- Tu música, para copiarla a la tarjeta SD de la consola.
+
+### 1. Instala Nagare3DS
+
+**Opción A: con el código QR** (la consola necesita estar conectada a internet)
+
+1. En la 3DS abre **FBI** y entra a **Remote Install** → **Scan QR Code**.
+2. Apunta la cámara a este código y acepta la instalación:
+
+   <img src="meta/qr.png" width="180" alt="Código QR para instalar Nagare3DS con FBI">
+
+**Opción B: copiando el archivo a la SD**
+
+1. Descarga **`Nagare3DS.cia`** de la
+   [última versión](https://github.com/Charlie-1210/Nagare3DS/releases/latest) (en *Assets*).
+2. Cópialo a la tarjeta SD, por ejemplo a una carpeta llamada `cias`.
+3. En la 3DS abre **FBI** → **SD** → `cias` → `Nagare3DS.cia` → **Install CIA**.
+
+En los dos casos, al terminar aparece **Nagare** en el menú HOME.
+
+### 2. Copia tu música
+
+En la raíz de la tarjeta SD crea una carpeta llamada **`music`** y copia ahí tus canciones. Lo
+más cómodo es una carpeta por álbum:
+
+```
+music/
+├── Artista/
+│   └── Álbum/
+│       ├── 01 - Canción.mp3
+│       ├── 02 - Otra canción.flac
+│       └── cover.jpg            (portada, opcional)
+└── Sencillos/
+    └── Canción.mp3
+```
+
+### 3. Ábrelo
+
+Abre **Nagare** desde el menú HOME. La primera vez tarda un poco en leer tu música. Si después
+agregas o cambias canciones, presiona **SELECT** para que las vuelva a leer.
+
+## Portadas
+
+Nagare3DS usa la portada que viene **dentro** de cada canción (los MP3, FLAC, Ogg y Opus pueden
+traerla) o una imagen **`cover.jpg`** (también `folder.jpg` o `front.png`) en la carpeta del
+álbum.
+
+Si un álbum sale como un **disco de vinil de color** es porque no encontró portada: muchos
+archivos descargados no la traen. Pon un `cover.jpg` en la carpeta del álbum, o agrégala a las
+canciones con [Mp3tag](https://www.mp3tag.de/) (Windows) o [Kid3](https://kid3.kde.org/)
+(Windows, Linux y Mac), y luego presiona **SELECT** en Nagare.
+
+## Cómo se arman los álbumes
+
+Como en Apple Music, las canciones se juntan por la etiqueta **«Álbum»** de cada archivo, no
+por el nombre del archivo:
+
+- Las canciones con el mismo álbum salen juntas, con una sola portada.
+- Un sencillo con su propia etiqueta de álbum sale aparte, con su portada, aunque comparta
+  carpeta con otras canciones.
+- Las canciones sin etiqueta de álbum se juntan en un álbum con el nombre de su carpeta (o
+  «Canciones sueltas» si están directo en `music`).
+
+La diferencia con Apple Music es que esto se hace **carpeta por carpeta**: si un mismo álbum
+está repartido en dos carpetas, aparece dos veces.
 
 ## Controles
 
@@ -57,41 +102,69 @@ programa; en la consola la letra es la fuente del sistema.)*
 | Y | Detener |
 | L / R | Canción anterior / siguiente |
 | B | Volver al álbum que está sonando (o cerrar un mensaje) |
-| SELECT | Volver a escanear la música (también regenera las portadas) |
+| SELECT | Volver a leer la música (también regenera las portadas) |
 | START | Salir |
 | Táctil | Desliza a los lados para hojear álbumes, arriba/abajo para la lista, toca una canción para reproducirla; botones ⏮ ⏯ ⏭ abajo a la derecha |
 
-## Cómo organizar la música en la SD
+## Si algo no funciona
 
-Pon tus canciones en `sdmc:/music/` (la misma carpeta que usaba ctrmus). Lo ideal:
+- **No se oye nada o sale un aviso del DSP:** falta el firmware de audio, que se extrae una sola
+  vez: abre Rosalina con **L + Abajo + SELECT** → *Miscellaneous options* → *Dump DSP
+  firmware*, y vuelve a abrir Nagare.
+- **Un FLAC se traba o se corta (sobre todo en la Old 3DS):** es de alta resolución (24 bits,
+  48 kHz o más). Conviértelo a 16 bits / 44.1 kHz; en la consola suena igual. Cómo hacerlo:
+  [FLAC de alta resolución y portadas gigantes](#flac-de-alta-resolución-y-portadas-gigantes).
+- **Sale el vinil aunque la canción sí trae portada:** seguramente es una imagen PNG enorme;
+  redúcela a unos 1000 px.
+- **Una canción sale en otro álbum o sola:** revisa que la etiqueta «Álbum» esté escrita igual
+  en todas las canciones del disco.
+- **Instalé una versión nueva y no cambió nada:** revisa que en FBI hayas elegido el
+  `Nagare3DS.cia` nuevo y no una copia vieja en otra carpeta de la SD.
+- Nagare3DS guarda su caché en `sdmc:/3ds/Nagare3DS/`; puedes borrar esa carpeta cuando quieras
+  y se vuelve a generar.
 
-```
-music/
-  Artista/
-    Álbum/
-      01 - Canción.mp3
-      02 - Otra.flac
-      cover.jpg        (opcional si las canciones ya traen portada)
-  Sencillos/
-    Canción suelta.mp3   (con su propia etiqueta de álbum y su portada)
-    Otra canción.mp3
-```
+---
 
-Los álbumes se arman **con la etiqueta «Álbum»** de cada canción, como en Apple Music:
+## Para usuarios avanzados
 
-- **Canciones de un álbum** (aunque solo tengas una): llevan el nombre del álbum en la etiqueta
-  «Álbum» y su portada. Aparecen juntas como ese álbum.
-- **Sencillos**: en «Álbum» va el nombre del sencillo (casi siempre igual que la canción) y su
-  portada. Cada uno sale aparte con la suya, aunque estén todos en la misma carpeta.
-- **Canciones sin etiqueta de álbum**: se juntan en un álbum con el nombre de la carpeta (y el
-  artista sale de la carpeta de arriba). Las que estén sueltas en la raíz de `music/` van a
-  "Canciones sueltas".
+### Homebrew Launcher (.3dsx)
 
-Para poner etiquetas y portadas en la PC sirve [Kid3](https://kid3.kde.org/): llenas Título,
-Artista, Álbum y Artista del álbum, arrastras la imagen al recuadro de portada y guardas. Después,
-en la consola, presiona **SELECT** para que se regeneren las portadas.
+En vez del `.cia` puedes descargar `Nagare3DS.3dsx` de la misma release, copiarlo a
+`sdmc:/3ds/Nagare3DS/Nagare3DS.3dsx` y abrirlo desde el Homebrew Launcher.
 
-## FLAC de alta resolución y portadas gigantes
+### Si venías de ctrflow
+
+Nagare3DS antes se llamaba **ctrflow**. El `.cia` nuevo reemplaza al anterior en el menú HOME (no se duplica) y, al abrirlo por primera
+vez, mueve tu caché y tu último álbum de `sdmc:/3ds/ctrflow/` a `sdmc:/3ds/Nagare3DS/`. Después
+puedes borrar `sdmc:/3ds/ctrflow/`.
+
+### Detalles técnicos
+
+Nagare3DS es un *fork* de ctrmus: conserva su motor de audio (MP3, FLAC, Opus, Vorbis, WAV,
+SID) y reemplaza su interfaz de consola por esta.
+
+- **Cover Flow en 3D real** (citro3d): portada central al frente, las demás en abanico, reflejo
+  y animación suave. Con el **3D estereoscópico** la portada central sale de la pantalla y las
+  laterales se hunden.
+- **Bordes suavizados**: la pantalla de arriba se dibuja con el doble de líneas y el hardware las
+  promedia al mostrarla (antialiasing).
+- **Portadas**: imagen embebida (ID3 de MP3, FLAC, Ogg Vorbis y Opus) o `cover.jpg` /
+  `folder.jpg` / `front.png`; si la carpeta tiene varios álbumes, cada uno usa la imagen de sus
+  canciones. Las JPEG gigantes (3000 px o más, normal o progresivo) se leen a 1/8 de su tamaño
+  para que quepan en la memoria. Se decodifican en otro hilo (en la New 3DS en el núcleo 2) y se
+  guardan como miniaturas en la SD.
+- **Etiquetas**: título, artista, álbum, artista del álbum, número de pista y de disco (se
+  ordena por disco y pista). Se guardan en caché (`tags.bin`).
+- **Audio con margen**: cuatro búferes (alrededor de un segundo de sonido por delante), así una
+  lectura lenta de la SD no corta la canción.
+- **Coreano**: la fuente del sistema trae kana y kanji, pero el Hangul solo viene en las
+  consolas coreanas, así que Nagare3DS lleva su propia fuente (Noto Sans CJK KR, las 11 172
+  sílabas). Solo se carga si tu música tiene algo en coreano (unos 3 MB de memoria) y comparte
+  la línea base con el resto del texto.
+- Reproduce el álbum en orden, recuerda el último álbum y con la tapa cerrada apaga las
+  pantallas.
+
+### FLAC de alta resolución y portadas gigantes
 
 Los FLAC "Hi-Res" (24 bits, 48 kHz o más) pesan mucho más de decodificar y en la **Old 3DS** se
 traban. Conviértelos a 16 bits / 44.1 kHz: en la bocina o en audífonos de la 3DS no se nota la
@@ -108,37 +181,28 @@ hace falta (conserva las etiquetas; lo demás se copia tal cual):
 tools/convertir_flac.sh ~/Música ~/Música-3DS
 ```
 
-Para un solo archivo (sirve igual en Windows con ffmpeg):
+Para un solo archivo (sirve igual en Windows con [ffmpeg](https://ffmpeg.org/)):
 
 ```sh
 ffmpeg -i "entrada.flac" -map 0 -af "aresample=osr=44100:osf=s16:dither_method=triangular" -c:a flac -c:v copy "salida.flac"
 ```
 
-## Instalar en la 3DS
+### Compilar
 
-Necesitas custom firmware (Luma3DS).
+**Sin instalar nada:** haz un *fork* en GitHub. Cada vez que subes cambios, el workflow de
+`.github/workflows/3ds.yml` compila con la imagen oficial de devkitPro y deja el `.3dsx`, el
+`.cia` y el `.3ds` en el artefacto **Nagare3DS-build** de la pestaña *Actions*.
 
-**Una sola vez:** vuelca el firmware del DSP (sin esto no hay sonido en ningún homebrew): abre
-Rosalina con **L + Abajo + SELECT** → *Miscellaneous options* → *Dump DSP firmware*.
+**En Windows:** instala devkitPro con su
+[instalador gráfico](https://github.com/devkitPro/installer/releases/latest), marcando *3DS
+Development*. Abre **MSYS** (Inicio → devkitPro → MSYS), instala con `pacman` los paquetes del
+paso 2 de abajo (sin `sudo`, y cambiando `tinyxxd` por `vim`, que trae `xxd`) y compila con
+`make`.
+Para el `.cia` pon además las versiones para Windows de
+[makerom](https://github.com/3DSGuy/Project_CTR/releases) y
+[bannertool](https://github.com/Epicpkmn11/bannertool/releases) en `C:\devkitPro\tools\bin`.
 
-**Opción A — en el menú HOME (`.cia`):**
-
-1. Copia `Nagare3DS.cia` a la SD (por ejemplo a `sdmc:/cias/`).
-2. En **FBI**: *SD* → carpeta donde lo pusiste → `Nagare3DS.cia` → *Install CIA*.
-3. Aparece en el menú HOME como **Nagare**, con su ícono, como cualquier juego.
-
-**Opción B — Homebrew Launcher (`.3dsx`):** copia `Nagare3DS.3dsx` a
-`sdmc:/3ds/Nagare3DS/Nagare3DS.3dsx` y ábrelo desde el Homebrew Launcher.
-
-La primera vez tarda un poco en leer las etiquetas. Nagare3DS guarda sus cosas en
-`sdmc:/3ds/Nagare3DS/` (`tags.bin`, `covers/`, `state.txt`); puedes borrar esa carpeta cuando
-quieras y se vuelve a generar.
-
-**Si venías de ctrflow:** el `.cia` nuevo reemplaza al anterior en el menú HOME (no se duplica) y,
-al abrirlo por primera vez, mueve tu caché y tu último álbum de `sdmc:/3ds/ctrflow/` a la carpeta
-nueva. Después puedes borrar `sdmc:/3ds/ctrflow/`.
-
-## Compilar (Arch / EndeavourOS)
+**En Linux (Arch / EndeavourOS):**
 
 1. Agrega los repositorios de devkitPro (según su wiki oficial):
 
@@ -206,13 +270,9 @@ nueva. Después puedes borrar `sdmc:/3ds/ctrflow/`.
    Queda en `output/3ds-arm/Nagare3DS.cia`. (Con `make` a secas se genera todo: `.3dsx`, `.cia`,
    `.3ds` y un `.zip`.)
 
-**Sin instalar nada:** cada vez que subes cambios a GitHub, el workflow de
-`.github/workflows/3ds.yml` lo compila con la imagen oficial de devkitPro y deja el `.3dsx`, el
-`.cia` y el `.3ds` en el artefacto **Nagare3DS-build** de la pestaña *Actions*.
-
 La versión se cambia en el `Makefile` (`APP_VERSION`).
 
-## Cómo está organizado el código
+### Cómo está organizado el código
 
 | Archivo | Qué hace |
 |---|---|
@@ -248,7 +308,7 @@ La versión se cambia en el `Makefile` (`APP_VERSION`).
 - El hilo de audio revisa cada 1 ms en vez de cada 0.1 ms (menos carga para la interfaz).
 - Las portadas grandes se leen de la SD en pedazos de 64 KiB, para no hacer esperar al audio.
 
-## Pruebas
+### Pruebas
 
 En `tests/` hay pruebas que corren en la PC (no necesitan la consola):
 
