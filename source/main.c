@@ -432,6 +432,7 @@ static void load_library(bool rescan)
 
 	render_message("Buscando música...", "", MUSIC_DIR, "");
 	library_scan(&s_lib, MUSIC_DIR, TAGS_CACHE, rescan, scan_progress, &last);
+	ui_prepare_library(&s_lib);
 
 	memset(&st, 0, sizeof(st));
 	st.lib = &s_lib;
@@ -674,6 +675,7 @@ int main(int argc, char **argv)
 	(void)argv;
 
 	osSetSpeedupEnable(true); /* 804 MHz en la New 3DS */
+	romfsInit();               /* fuente coreana (hangul.bcfnt) */
 	gfxInitDefault();
 	gfxSet3D(true);
 	C3D_Init(C3D_DEFAULT_CMDBUF_SIZE);
@@ -801,5 +803,6 @@ int main(int argc, char **argv)
 	C2D_Fini();
 	C3D_Fini();
 	gfxExit();
+	romfsExit();
 	return 0;
 }

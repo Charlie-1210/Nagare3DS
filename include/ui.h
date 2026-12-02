@@ -50,6 +50,13 @@ void ui_exit(void);
 /** Llamar al inicio de cada cuadro (limpia el texto del cuadro anterior). */
 void ui_frame_begin(void);
 
+/**
+ * Tras cargar la biblioteca: si algún título o artista está en coreano,
+ * carga ya la fuente de Hangul (romfs:/hangul.bcfnt) para no hacerlo a
+ * mitad de una animación. Si no, no gasta memoria en ella.
+ */
+void ui_prepare_library(const struct library *lib);
+
 /* Pantalla superior: fondo (antes del carrusel) y textos (después). */
 void ui_draw_top_background(void);
 void ui_draw_top_overlay(const struct ui_state *st);

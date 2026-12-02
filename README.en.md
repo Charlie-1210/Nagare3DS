@@ -33,7 +33,11 @@ the text uses the system font.)*
 - **Audio headroom**: four audio buffers (about one second of sound ahead), so a slow SD read
   doesn't cut the song.
 - **Bottom screen**: the album's track list, now playing, progress bar and touch buttons.
-  Japanese titles display fine (system font).
+- **Japanese and Korean titles**: the system font has kana and kanji; Hangul only ships on
+  Korean consoles, so Nagare3DS bundles its own font (Noto Sans CJK KR, all 11,172 syllables).
+  It is only loaded when your music has Korean text (about 3 MB of memory) and shares the
+  baseline with the rest, so mixed titles like
+  "Yes or No (Feat. 허윤진 of LE SSERAFIM & Crush)" show up in full.
 - Plays the album in order and moves on to the next track by itself.
 - **Lid closed**: keeps playing through headphones and turns the screens off.
 - Remembers the last selected album.
@@ -181,11 +185,14 @@ The version number lives in the `Makefile` (`APP_VERSION`).
 | `source/jpeg_dc.c` | Reads huge JPEG covers at 1/8 size (DC coefficients only) with little memory |
 | `source/meta.c` | Reads tags and embedded art (ID3v2/v1, FLAC, Vorbis, Opus) |
 | `source/library.c` | Scans `/music`, builds albums, sorts, tag cache |
-| `source/ui.c` | Text, bottom screen, touch buttons (citro2d) |
+| `source/ui.c` | Bottom screen, top-screen text, touch buttons (citro2d) |
+| `source/text.c` | Text: system font + Korean font on the same line, "…" truncation |
+| `romfs/hangul.bcfnt` | The Korean font already converted to the 3DS format (built into the app) |
 | `source/player.c` | Controls ctrmus' playback thread |
 | `source/playback.c` and decoders | ctrmus' original audio engine (with fixes) |
 | `tools/convertir_flac.sh` | Converts hi-res FLAC to 16-bit / 44.1 kHz and shrinks huge covers |
 | `tools/hacer_banner.py` | Rewrites the text of the HOME Menu banner |
+| `tools/hacer_fuente.py` | Builds `romfs/hangul.bcfnt` from Noto Sans CJK (size and weight adjustable) |
 
 ## Tests
 
@@ -193,7 +200,12 @@ The version number lives in the `Makefile` (`APP_VERSION`).
 generates a test library in many tag formats and checks the tag reader, how albums are grouped
 and that textures are sampled the same way as the Azahar emulator's rasterizer. The 1/8 JPEG
 reader is compared against libjpeg (identical for greyscale, 4:4:4 and 4:2:2). Damaged files are
-fuzzed too.
+fuzzed too. The Korean font is checked with an independent reader that mimics libctru (every
+syllable present, text read back from the sheets identical to FreeType's), and `text.c` runs
+against a citro2d stand-in that really draws: the Korean path must match citro2d exactly when
+there is no Korean, plus shared baseline, centring, "…" truncation, decomposed (NFD) Hangul and
+30,000 random strings. Noto Sans CJK is needed, and the `text.c` test also uses the libctru
+source tree (`LIBCTRU_SRC`; skipped if missing).
 
 ## Credits and licence
 
@@ -206,6 +218,9 @@ fuzzed too.
 - [stb_image](https://github.com/nothings/stb) by Sean Barrett — public domain / MIT.
 - [dr_libs](https://github.com/mackron/dr_libs) by David Reid — public domain / MIT-0.
 - libctru, citro3d and citro2d by devkitPro.
+- [Noto Sans CJK](https://github.com/notofonts/noto-cjk) © 2014-2021 Adobe — SIL Open Font
+  License 1.1. Its Korean cut (KR Medium) is converted to a bitmap font in
+  `romfs/hangul.bcfnt`; the full licence is in `romfs/LICENSE-hangul.txt` (also inside the app).
 
 Nagare3DS is released under the same **GPLv3** licence (see `LICENSE`).
 

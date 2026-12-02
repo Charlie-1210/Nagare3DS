@@ -34,7 +34,12 @@ programa; en la consola la letra es la fuente del sistema.)*
 - **Audio con margen**: cuatro búferes (alrededor de un segundo de sonido por delante), así una
   lectura lenta de la SD no corta la canción.
 - **Pantalla de abajo**: lista de canciones del álbum, lo que suena, barra de progreso y
-  botones táctiles. Títulos en japonés se ven bien (fuente del sistema).
+  botones táctiles.
+- **Títulos en japonés y coreano**: la fuente del sistema trae kana y kanji; para el Hangul,
+  que solo viene en las consolas coreanas, Nagare3DS lleva su propia fuente (Noto Sans CJK KR,
+  las 11 172 sílabas). Solo se carga si tu música tiene algo en coreano (ocupa unos 3 MB de
+  memoria) y se alinea con el resto del texto, así que títulos mezclados como
+  «Yes or No (Feat. 허윤진 of LE SSERAFIM & Crush)» se leen completos.
 - Reproduce el álbum en orden y pasa sola a la siguiente canción.
 - **Con la tapa cerrada** sigue sonando (audífonos) y apaga las pantallas.
 - Recuerda el último álbum que tenías seleccionado.
@@ -219,11 +224,14 @@ La versión se cambia en el `Makefile` (`APP_VERSION`).
 | `source/jpeg_dc.c` | Lee portadas JPEG gigantes a 1/8 (solo los coeficientes DC), con poca memoria |
 | `source/meta.c` | Lee etiquetas y portadas embebidas (ID3v2/v1, FLAC, Vorbis, Opus) |
 | `source/library.c` | Escanea `/music`, arma álbumes, ordena, caché de etiquetas |
-| `source/ui.c` | Textos, pantalla de abajo, botones táctiles (citro2d) |
+| `source/ui.c` | Pantalla de abajo, textos de arriba, botones táctiles (citro2d) |
+| `source/text.c` | Texto: fuente del sistema + fuente coreana en la misma línea, cortes con «…» |
+| `romfs/hangul.bcfnt` | La fuente coreana ya convertida al formato de la 3DS (va dentro de la app) |
 | `source/player.c` | Control del hilo de reproducción de ctrmus |
 | `source/playback.c` y decodificadores | Motor de audio original de ctrmus (con arreglos) |
 | `tools/convertir_flac.sh` | Convierte FLAC de alta resolución a 16 bits / 44.1 kHz y reduce portadas gigantes |
 | `tools/hacer_banner.py` | Vuelve a escribir el texto del banner del menú HOME |
+| `tools/hacer_fuente.py` | Genera `romfs/hangul.bcfnt` desde Noto Sans CJK (tamaño y grosor ajustables) |
 
 ¿Quieres cambiar el look? Mueve los números de `include/flowlayout.h` (`FLOW_ANGLE_DEG`,
 `FLOW_STEP`, `FLOW_REFL_ALPHA`, `FLOW_IOD_MAX`...).
@@ -249,13 +257,19 @@ En `tests/` hay pruebas que corren en la PC (no necesitan la consola):
   etiquetas, cómo se agrupan los álbumes y que la textura se muestree derecha **igual que el
   rasterizador del emulador Azahar**. El lector de JPEG a 1/8 se compara contra libjpeg (sale
   idéntico en gris, 4:4:4 y 4:2:2). Incluye fuzzing con archivos dañados.
+- `tests/host/` también revisa la fuente coreana con un lector propio que imita a libctru:
+  todas las sílabas presentes y el texto leído de las hojas igual píxel por píxel al de
+  FreeType. Y prueba `text.c` con una imitación de citro2d que dibuja de verdad: que el camino
+  con coreano dibuje exactamente lo mismo que citro2d cuando no hay coreano, la línea base
+  común, el centrado, los cortes con «…», el Hangul descompuesto (NFD) y 30 000 textos al azar.
 - `tests/preview/`: proyecta el carrusel con la matemática real de citro3d y dibuja una vista
   previa de la pantalla superior.
 - `tests/check_arm.sh`: compila todo para ARM11 contra los headers de libctru/citro2d/citro3d
   (para revisar sin devkitPro; con devkitPro instalado basta con `make 3dsx`).
 
 Para correr las pruebas de la PC: `tests/host/run.sh` (necesita gcc, python3 con Pillow,
-numpy y mutagen, y ffmpeg).
+numpy y mutagen, ffmpeg y Noto Sans CJK; la prueba de `text.c` además usa el código fuente de
+libctru, indicado con `LIBCTRU_SRC`, y si no está se omite).
 
 ## Créditos y licencia
 
@@ -268,6 +282,10 @@ numpy y mutagen, y ffmpeg).
 - [stb_image](https://github.com/nothings/stb) de Sean Barrett — dominio público / MIT.
 - [dr_libs](https://github.com/mackron/dr_libs) de David Reid — dominio público / MIT-0.
 - libctru, citro3d y citro2d de devkitPro.
+- [Noto Sans CJK](https://github.com/notofonts/noto-cjk) © 2014-2021 Adobe — SIL Open Font
+  License 1.1. Su versión coreana (KR Medium) va convertida a mapa de bits en
+  `romfs/hangul.bcfnt`; la licencia completa está en `romfs/LICENSE-hangul.txt` (también va
+  dentro de la app).
 
 Nagare3DS se distribuye bajo la misma licencia **GPLv3** (ver `LICENSE`).
 

@@ -14,4 +14,12 @@ for f in "$@"; do
 		echo "FALLA $f"; fail=1
 	fi
 done
+# Comprobaciones que solo compilan (p. ej. posiciones de los structs de fuentes)
+for f in "$ROOT"/tests/arm/*.c; do
+	if arm-none-eabi-gcc $FLAGS -c -o /tmp/check_$(basename "$f").o "$f"; then
+		echo "OK   tests/arm/$(basename "$f")"
+	else
+		echo "FALLA tests/arm/$(basename "$f")"; fail=1
+	fi
+done
 exit $fail
